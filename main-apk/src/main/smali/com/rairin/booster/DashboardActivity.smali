@@ -2965,46 +2965,6 @@
 
     .line 80
     :cond_1
-    # Include packages explicitly added through the whitelist editor.
-    const-string v6, "/data/adb/modules/RaiRin-AI/cortex/thunderclash/whitelist.txt"
-    invoke-static {v6}, Lo/i30;->i(Ljava/lang/String;)Ljava/lang/String;
-    move-result-object v6
-    const-string v8, "\\r?\\n"
-    invoke-virtual {v6, v8}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
-    move-result-object v6
-    array-length v8, v6
-    const/4 v9, 0x0
-
-    :merge_whitelist_loop
-    if-ge v9, v8, :merge_whitelist_done
-    aget-object v10, v6, v9
-    invoke-virtual {v10}, Ljava/lang/String;->trim()Ljava/lang/String;
-    move-result-object v10
-    invoke-virtual {v10}, Ljava/lang/String;->isEmpty()Z
-    move-result v11
-    if-nez v11, :merge_whitelist_next
-    const/16 v11, 0x20
-    invoke-virtual {v10, v11}, Ljava/lang/String;->indexOf(I)I
-    move-result v11
-    if-gez v11, :merge_whitelist_next
-    const/16 v11, 0x3a
-    invoke-virtual {v10, v11}, Ljava/lang/String;->indexOf(I)I
-    move-result v11
-    if-gez v11, :merge_whitelist_next
-    const/16 v11, 0x2e
-    invoke-virtual {v10, v11}, Ljava/lang/String;->indexOf(I)I
-    move-result v11
-    if-lez v11, :merge_whitelist_next
-    invoke-virtual {v7, v10}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
-    move-result v11
-    if-nez v11, :merge_whitelist_next
-    invoke-virtual {v7, v10}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-
-    :merge_whitelist_next
-    add-int/lit8 v9, v9, 0x1
-    goto :merge_whitelist_loop
-
-    :merge_whitelist_done
     :cond_3
     invoke-static/range {p0 .. p0}, Lo/e7;->a(Landroid/content/Context;)Ljava/io/File;
 

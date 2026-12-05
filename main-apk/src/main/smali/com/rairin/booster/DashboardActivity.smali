@@ -6801,6 +6801,8 @@
     .line 16
     invoke-super/range {p0 .. p1}, Lo/an;->onCreate(Landroid/os/Bundle;)V
 
+    invoke-static {v8}, Lcom/rairin/booster/RaiRinShizukuPrompt;->show(Landroid/app/Activity;)V
+
     .line 17
     .line 18
     .line 19

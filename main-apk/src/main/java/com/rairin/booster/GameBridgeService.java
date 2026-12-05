@@ -36,6 +36,7 @@ public final class GameBridgeService extends Service {
     private static final String ACCESSIBILITY_GAME = "com.rairin.booster.action.ACCESSIBILITY_GAME";
 
     private static volatile String status = "Panel monitor starting";
+    private static volatile GameBridgeService runningInstance;
     private static volatile long heartbeat;
     private static volatile WeakReference<TextView> statusView = new WeakReference<TextView>(null);
     private static volatile WeakReference<android.view.View> statusDot = new WeakReference<android.view.View>(null);
@@ -79,9 +80,17 @@ public final class GameBridgeService extends Service {
         }
     }
     public static void onAccessibilityPackage(Context context, String packageName) {
+        final String foreground = packageName == null ? "" : packageName;
+        final GameBridgeService active = runningInstance;
+        if (active != null) {
+            active.main.post(new Runnable() {
+                @Override public void run() { active.handleAccessibilityPackage(foreground); }
+            });
+            return;
+        }
         Intent intent = new Intent(context, GameBridgeService.class)
                 .setAction(ACCESSIBILITY_GAME)
-                .putExtra("foreground_package", packageName == null ? "" : packageName);
+                .putExtra("foreground_package", foreground);
         try {
             if (android.os.Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent);
             else context.startService(intent);
@@ -95,10 +104,12 @@ public final class GameBridgeService extends Service {
                 ? status : "Panel monitor starting";
     }
     private Intent panelIntent() {
-        return new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService");
+        return new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
+                .putExtra("foreground_start", true);
     }
     @Override public void onCreate() {
         super.onCreate();
+        runningInstance = this;
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Game panel detection", NotificationManager.IMPORTANCE_LOW));
         startForeground(NOTICE, notification("Waiting for root and module"));
@@ -304,6 +315,7 @@ public final class GameBridgeService extends Service {
         }
         status = "Panel detection stopped";
         heartbeat = SystemClock.elapsedRealtime();
+        if (runningInstance == this) runningInstance = null;
         Process process = command;
         if (process != null) process.destroy();
          

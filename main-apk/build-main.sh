@@ -37,8 +37,12 @@ PY
 "$ZIPALIGN" -f -P 16 4 "$OUT/main-unsigned.apk" "$OUT/main-aligned.apk"
 
 RAIRIN_KEYSTORE="${RAIRIN_KEYSTORE:-$HOME/.android/debug.keystore}"
+RAIRIN_KEY_ALIAS="${RAIRIN_KEY_ALIAS:-androiddebugkey}"
+RAIRIN_STORE_PASSWORD="${RAIRIN_STORE_PASSWORD:-android}"
+RAIRIN_KEY_PASSWORD="${RAIRIN_KEY_PASSWORD:-android}"
 "$JAVA_DIR/bin/java" -Xmx512m -jar "$BUILD_TOOLS/lib/apksigner.jar" sign \
-  --ks "$RAIRIN_KEYSTORE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android \
+  --ks "$RAIRIN_KEYSTORE" --ks-key-alias "$RAIRIN_KEY_ALIAS" \
+  --ks-pass "pass:$RAIRIN_STORE_PASSWORD" --key-pass "pass:$RAIRIN_KEY_PASSWORD" \
   --out "$OUT/RaiRin-main-2.2.38.apk" "$OUT/main-aligned.apk"
 "$JAVA_DIR/bin/java" -Xmx512m -jar "$BUILD_TOOLS/lib/apksigner.jar" verify --verbose "$OUT/RaiRin-main-2.2.38.apk"
 "$ZIPALIGN" -c -P 16 4 "$OUT/RaiRin-main-2.2.38.apk"

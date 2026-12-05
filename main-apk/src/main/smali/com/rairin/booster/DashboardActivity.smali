@@ -2965,26 +2965,7 @@
 
     .line 80
     :cond_1
-    # Merge installed user apps even when the module list has stale entries.
-    invoke-virtual {v0}, Lcom/rairin/booster/DashboardActivity;->O()Ljava/util/ArrayList;
-    move-result-object v6
-    invoke-interface {v6}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-    move-result-object v8
-
-    :merge_installed_apps
-    invoke-interface {v8}, Ljava/util/Iterator;->hasNext()Z
-    move-result v9
-    if-eqz v9, :merge_installed_apps_done
-    invoke-interface {v8}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-    move-result-object v9
-    check-cast v9, Ljava/lang/String;
-    invoke-virtual {v7, v9}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
-    move-result v10
-    if-nez v10, :merge_installed_apps
-    invoke-virtual {v7, v9}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
-    goto :merge_installed_apps
-
-    :merge_installed_apps_done
+    :cond_1
     :cond_3
     invoke-static/range {p0 .. p0}, Lo/e7;->a(Landroid/content/Context;)Ljava/io/File;
 

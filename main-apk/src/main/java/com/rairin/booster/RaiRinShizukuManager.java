@@ -34,10 +34,18 @@ public final class RaiRinShizukuManager {
     private IBinder remote;
     private boolean initialized;
     private boolean binding;
+    private volatile boolean permissionRequestPending;
 
     private final Shizuku.OnBinderReceivedListener binderReceived =
         new Shizuku.OnBinderReceivedListener() {
-            @Override public void onBinderReceived() { refresh(); }
+            @Override public void onBinderReceived() {
+                if (permissionRequestPending) {
+                    permissionRequestPending = false;
+                    requestPermission();
+                } else {
+                    refresh();
+                }
+            }
         };
     private final Shizuku.OnBinderDeadListener binderDead =
         new Shizuku.OnBinderDeadListener() {
@@ -113,9 +121,11 @@ public final class RaiRinShizukuManager {
     public void requestPermission() {
         try {
             if (!Shizuku.pingBinder()) {
-                publish(State.UNAVAILABLE, "Start Shizuku first, then return to RaiRin.");
+                permissionRequestPending = true;
+                publish(State.UNAVAILABLE, "Start Shizuku first. RaiRin will request authorization when Shizuku connects.");
                 return;
             }
+            permissionRequestPending = false;
             if (Shizuku.isPreV11()) {
                 publish(State.ERROR, "This Shizuku version is too old. Update Shizuku.");
                 return;

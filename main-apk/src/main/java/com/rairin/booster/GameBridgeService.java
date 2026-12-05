@@ -195,7 +195,7 @@ public final class GameBridgeService extends Service {
         boolean selected = GameBridgeModel.validPackage(packageName)
                 && RaiRinGameListStore.contains(this, packageName);
         if (selected && Settings.canDrawOverlays(this)) {
-            if (!accessibilityOwnsPanel && !BoosterService.C) {
+            if (!accessibilityOwnsPanel) {
                 try {
                     startService(panelIntent());
                     accessibilityOwnsPanel = true;

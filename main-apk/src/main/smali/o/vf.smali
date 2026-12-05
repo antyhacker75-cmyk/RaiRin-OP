@@ -224,7 +224,7 @@
     check-cast v5, Ljava/lang/Runnable;
 
     # Keep the selected game in app-private storage when root is unavailable.
-    invoke-static {v7, v1, v3}, Lcom/rairin/booster/RaiRinGameListStore;->update(Landroid/content/Context;Ljava/lang/String;Z)Z
+    invoke-static {v7, v1, v3, v2}, Lcom/rairin/booster/RaiRinGameListStore;->update(Landroid/content/Context;Ljava/lang/String;ZLjava/lang/String;)Z
     move-result v8
 
     .line 71

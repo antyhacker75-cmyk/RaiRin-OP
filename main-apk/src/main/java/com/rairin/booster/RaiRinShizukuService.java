@@ -28,10 +28,13 @@ public final class RaiRinShizukuService extends Binder {
             reply.writeInt(Process.myUid());
             return true;
         }
+        if (code == 16777115) {
+            System.exit(0);
+            return true;
+        }
         if (code == TRANSACTION_EXEC) {
             data.enforceInterface(DESCRIPTOR);
             String command = data.readString();
-            reply.writeNoException();
             try {
                 if (!"dumpsys activity activities".equals(command)
                         && !"dumpsys window windows".equals(command)

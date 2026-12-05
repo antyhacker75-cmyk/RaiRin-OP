@@ -106,6 +106,7 @@ public final class GameBridgeService extends Service {
     }
     private Intent panelIntent() {
         return new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
+                .setAction("com.rairin.booster.action.SHOW_BYPASS_PANEL")
                 .putExtra("foreground_start", true);
     }
 

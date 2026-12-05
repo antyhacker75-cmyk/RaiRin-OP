@@ -1,0 +1,438 @@
+name: Send Notify - Build RaiRin Android - Upload to Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to create (leave empty for build-only)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - main
+      - master
+      - implement-network
+
+permissions:
+  contents: write
+
+jobs:
+  send-notify:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Notify Telegram that build started
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_COMMIT: ${{ github.sha }}
+          BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          python3 <<'PY'
+          import asyncio
+          import html
+          import os
+          from telethon import TelegramClient
+          from telethon.errors import FloodWaitError
+
+          async def start_with_flood_wait(client, bot_token):
+              for attempt in range(1, 4):
+                  try:
+                      await client.start(bot_token=bot_token)
+                      return
+                  except FloodWaitError as error:
+                      if attempt == 3:
+                          raise
+                      wait_seconds = error.seconds + 5
+                      print(f"Telegram rate limit: waiting {wait_seconds} seconds ({attempt}/3).")
+                      await asyncio.sleep(wait_seconds)
+
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              print("Build-start notification skipped: Telegram secrets/settings are missing.")
+              raise SystemExit(0)
+
+          chat_id = int(chat_id) if chat_id.lstrip("-").isdigit() else chat_id
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          change = html.escape(os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0])
+          caption = (
+              "A new commit has been received by <b>Astro Renz</b>.\n\n"
+              "<b>What has changed:</b>\n<blockquote>" + change + "</blockquote>\n\n"
+              "RaiRin is building now. The APKs and module ZIP will be sent when the build succeeds.\n\n"
+              "#" + commit
+          )
+
+          async def main():
+              client = TelegramClient("rairin_ci", int(api_id), api_hash)
+              try:
+                  await start_with_flood_wait(client, bot_token)
+                  kwargs = {"entity": chat_id, "message": caption, "parse_mode": "html"}
+                  if topic_id:
+                      kwargs["reply_to"] = int(topic_id)
+                  await client.send_message(**kwargs)
+                  print("Telegram build-start notification sent.")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY
+
+  build-android:
+    runs-on: ubuntu-22.04
+    needs: send-notify
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils curl file python3 python3-pip unzip zip
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -type f -name sdkmanager -perm -111 2>/dev/null | head -1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager was not found in the Android SDK"
+            exit 1
+          fi
+
+          SDKMANAGER_DIR="$(dirname "$SDKMANAGER")"
+          SDK_ROOT="$(cd "$SDKMANAGER_DIR/../../.." && pwd)"
+          echo "Android SDK root: $SDK_ROOT"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDKMANAGER_DIR" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          packages=(
+            "platform-tools"
+            "platforms;android-36"
+            "build-tools;36.0.0"
+            "ndk;27.2.12479018"
+          )
+          for package in "${packages[@]}"; do
+            installed=false
+            for attempt in 1 2 3; do
+              echo "Installing $package (attempt $attempt/3)"
+              if "$SDKMANAGER" --install "$package"; then
+                installed=true
+                break
+              fi
+              rm -f "$HOME/.android/cache/"* 2>/dev/null || true
+              sleep 10
+            done
+            if [ "$installed" != true ]; then
+              echo "::error::Could not install SDK package: $package"
+              exit 1
+            fi
+          done
+
+          NDK_DIR="$SDK_ROOT/ndk/27.2.12479018"
+          BUILD_TOOLS="$SDK_ROOT/build-tools/36.0.0"
+          test -d "$NDK_DIR"
+          test -f "$SDK_ROOT/platforms/android-36/android.jar"
+          test -f "$BUILD_TOOLS/lib/d8.jar"
+          test -f "$BUILD_TOOLS/lib/apksigner.jar"
+
+          {
+            echo "ANDROID_NDK_HOME=$NDK_DIR"
+            echo "ANDROID_NDK_ROOT=$NDK_DIR"
+            echo "ANDROID_JAR=$SDK_ROOT/platforms/android-36/android.jar"
+            echo "ANDROID_BUILD_TOOLS=$BUILD_TOOLS"
+            echo "AAPT2=$BUILD_TOOLS/aapt2"
+            echo "ZIPALIGN=$BUILD_TOOLS/zipalign"
+            echo "RAIRIN_JAVA_DIR=$JAVA_HOME"
+            echo "RAIRIN_CARGO=$HOME/.cargo/bin/cargo"
+            echo "RAIRIN_RUSTUP_HOME=$HOME/.rustup"
+            echo "RAIRIN_CARGO_HOME=$HOME/.cargo"
+          } >> "$GITHUB_ENV"
+
+          echo "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
+          echo "$BUILD_TOOLS" >> "$GITHUB_PATH"
+          java -version
+          "$NDK_DIR/ndk-build" --version
+          cargo --version
+          rustc --version
+
+      - name: Install Apktool 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apktool"
+          curl -fL --retry 3 \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar" \
+            -o "$RUNNER_TEMP/apktool/apktool.jar"
+          printf '#!/usr/bin/env bash\nexec java -jar "%s" "$@"\n' \
+            "$RUNNER_TEMP/apktool/apktool.jar" | sudo tee /usr/local/bin/apktool >/dev/null
+          sudo chmod +x /usr/local/bin/apktool
+          apktool --version
+
+      - name: Prepare APK signing
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            for name in RELEASE_KEYSTORE_BASE64 RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+              if [ -z "${!name:-}" ]; then
+                echo "::error::Missing GitHub Actions secret: $name"
+                exit 1
+              fi
+            done
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/rairin-release.jks"
+            test -s "$HOME/.android/rairin-release.jks"
+            {
+              echo "RAIRIN_KEYSTORE=$HOME/.android/rairin-release.jks"
+              echo "RAIRIN_KEY_ALIAS=$RELEASE_KEY_ALIAS"
+              echo "RAIRIN_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
+              echo "RAIRIN_KEY_PASSWORD=$RELEASE_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            {
+              echo "RAIRIN_KEYSTORE=$HOME/.android/debug.keystore"
+              echo "RAIRIN_KEY_ALIAS=androiddebugkey"
+              echo "RAIRIN_STORE_PASSWORD=android"
+              echo "RAIRIN_KEY_PASSWORD=android"
+            } >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify project inputs
+        run: |
+          test -f main-module/src/rust/cache/Cargo.toml
+          test -f main-module/tools/android-linker.sh
+          test -f main-apk/src/main/cpp/rairin_native.cpp
+          test -f toast-apk/src/main/AndroidManifest.xml
+          echo "Project build inputs found."
+
+      - name: Build RaiRin module, native tools, Rust binaries and Zygisk
+        run: |
+          set -euo pipefail
+          bash main-module/build-module.sh
+
+      - name: Build RaiRin main APK
+        run: |
+          set -euo pipefail
+          bash main-apk/build-main.sh
+
+      - name: Build RaiRin Toast APK
+        run: |
+          set -euo pipefail
+          bash toast-apk/build-toast.sh
+
+      - name: Verify generated artifacts
+        run: |
+          set -euo pipefail
+          test -s main-apk/out/RaiRin-main-2.2.38.apk
+          test -s main-apk/out/RaiRin-main-2.2.38.apk.sha256
+          test -s toast-apk/out/RaiRin-toast.apk
+          test -s main-module/out/RaiRin-AI-8.7-arm64.zip
+          test -s main-module/out/RaiRin-Zygisk-arm64-v8a.so
+          test -s main-module/out/RaiRin-Android-offline-diagnostics.zip
+
+          "$ANDROID_BUILD_TOOLS/apksigner" verify --verbose main-apk/out/RaiRin-main-2.2.38.apk
+          "$ANDROID_BUILD_TOOLS/apksigner" verify --verbose toast-apk/out/RaiRin-toast.apk
+          sha256sum main-apk/out/RaiRin-main-2.2.38.apk toast-apk/out/RaiRin-toast.apk \
+            main-module/out/RaiRin-AI-8.7-arm64.zip main-module/out/RaiRin-Zygisk-arm64-v8a.so \
+            main-module/out/RaiRin-Android-offline-diagnostics.zip
+
+      - name: Upload all build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: RaiRin-OP-build
+          if-no-files-found: error
+          path: |
+            main-apk/out/RaiRin-main-2.2.38.apk
+            main-apk/out/RaiRin-main-2.2.38.apk.sha256
+            toast-apk/out/RaiRin-toast.apk
+            main-module/out/RaiRin-AI-8.7-arm64.zip
+            main-module/out/RaiRin-Zygisk-arm64-v8a.so
+            main-module/out/RaiRin-Android-offline-diagnostics.zip
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: RaiRin-OP ${{ inputs.release_tag }}
+          body: |
+            RaiRin-OP CI build.
+
+            Included:
+            - RaiRin main APK (Android arm64)
+            - RaiRin Toast APK
+            - RaiRin arm64 module ZIP
+            - Zygisk arm64 shared library
+            - Offline diagnostics ZIP
+
+            Release APKs are signed using the configured RELEASE_KEYSTORE secrets.
+          draft: false
+          prerelease: false
+          files: |
+            main-apk/out/RaiRin-main-2.2.38.apk
+            main-apk/out/RaiRin-main-2.2.38.apk.sha256
+            toast-apk/out/RaiRin-toast.apk
+            main-module/out/RaiRin-AI-8.7-arm64.zip
+            main-module/out/RaiRin-Zygisk-arm64-v8a.so
+            main-module/out/RaiRin-Android-offline-diagnostics.zip
+
+  upload-to-telegram:
+    runs-on: ubuntu-22.04
+    needs: build-android
+    if: success() && (github.event_name != 'workflow_dispatch' || inputs.release_tag == '')
+    steps:
+      - name: Checkout source history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: RaiRin-OP-build
+          path: telegram-artifacts
+
+      - name: Send APKs and module artifacts to Telegram (MTProto)
+        continue-on-error: true
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@naruto_senki_modern"
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
+          BUILD_BRANCH: ${{ github.ref_name }}
+          WEBSITE_URL: "https://my-angge.x10.mx/"
+        shell: bash
+        run: |
+          python3 -m pip install --user --upgrade telethon
+
+          SOURCE_COMMIT="$(git log -1 --format=%H -- . ':(exclude).github/workflows/**')"
+          if [ -z "$SOURCE_COMMIT" ]; then
+            echo "::error::Could not identify the latest source commit."
+            exit 1
+          fi
+          export BUILD_COMMIT="$SOURCE_COMMIT"
+          export BUILD_MESSAGE="$(git show -s --format=%s "$SOURCE_COMMIT")"
+
+          mapfile -t FILES < <(find "$GITHUB_WORKSPACE/telegram-artifacts" -type f \
+            \( -name '*.apk' -o -name '*.zip' -o -name '*.so' \) | sort)
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "::error::No build files were downloaded."
+            exit 1
+          fi
+
+          python3 - "${FILES[@]}" <<'PY'
+          import asyncio
+          import html
+          import os
+          import sys
+          from telethon import TelegramClient
+          from telethon.errors import FloodWaitError
+
+          files = sys.argv[1:]
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
+
+          if not all((api_id, api_hash, bot_token, chat_id)):
+              raise SystemExit("Telegram upload skipped: required Telegram secrets/settings are missing.")
+
+          chat_id = int(chat_id) if chat_id.lstrip("-").isdigit() else chat_id
+          branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
+          message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed").splitlines()[0])
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
+
+          async def start_with_flood_wait(client):
+              for attempt in range(1, 4):
+                  try:
+                      await client.start(bot_token=bot_token)
+                      return
+                  except FloodWaitError as error:
+                      if attempt == 3:
+                          raise
+                      wait_seconds = error.seconds + 5
+                      print(f"Telegram rate limit: waiting {wait_seconds} seconds ({attempt}/3).")
+                      await asyncio.sleep(wait_seconds)
+
+          async def progress(current, total):
+              percent = current * 100 / total if total else 0
+              print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\r", flush=True)
+
+          async def main():
+              client = TelegramClient("rairin_ci", int(api_id), api_hash)
+              try:
+                  await start_with_flood_wait(client)
+                  for index, path in enumerate(files, 1):
+                      name = html.escape(os.path.basename(path))
+                      size_mb = os.path.getsize(path) / (1024 * 1024)
+                      caption = (
+                          "RaiRin-OP — Android Build\n\n"
+                          "Branch: " + branch + "\n\n"
+                          "Commit by: Astro Renz\n"
+                          "Commit message: " + message + "\n"
+                          "Commit hash: #" + commit + "\n"
+                          "File: " + name + "\n"
+                          "Size: " + f"{size_mb:.2f} MiB" + "\n\n"
+                          "Visit Astro Renz: " + website
+                      )
+                      kwargs = {
+                          "entity": chat_id,
+                          "file": path,
+                          "caption": caption,
+                          "parse_mode": "html",
+                          "force_document": True,
+                          "progress_callback": progress,
+                      }
+                      if topic_id:
+                          kwargs["reply_to"] = int(topic_id)
+                      print(f"Sending {index}/{len(files)}: {name}")
+                      await client.send_file(**kwargs)
+                      print(f"Sent: {name}")
+              finally:
+                  await client.disconnect()
+
+          asyncio.run(main())
+          PY

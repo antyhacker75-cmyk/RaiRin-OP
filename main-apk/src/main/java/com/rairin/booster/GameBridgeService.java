@@ -67,6 +67,7 @@ public final class GameBridgeService extends Service {
     private volatile boolean accessibilityMode;
     private boolean rootMonitorRequested;
     private boolean accessibilityOwnsPanel;
+    private boolean shizukuOwnsPanel;
 
     private long retryAt;
     private String notificationText = "";
@@ -145,6 +146,8 @@ public final class GameBridgeService extends Service {
             }});
             return START_NOT_STICKY;
         }
+        // Initialize Shizuku before selecting the monitor backend.
+        RaiRinShizukuManager.get().init(this, null);
         // Accessibility can detect foreground games without su, a module, or Shizuku.
         if (isAccessibilityDetectionEnabled()) {
             accessibilityMode = true;
@@ -249,8 +252,90 @@ public final class GameBridgeService extends Service {
             stopSelf();
         }
     }
+
+    /** Foreground monitor running as Android shell through the authorized Shizuku UserService. */
+    private void tickWithShizuku(RaiRinShizukuManager manager) throws Exception {
+        if (!getSystemService(PowerManager.class).isInteractive()) {
+            releaseShizukuPanel();
+            report("Shizuku monitor ready; screen off");
+            return;
+        }
+        String foregroundOutput = manager.executeMonitorCommand("dumpsys activity activities");
+        if (foregroundOutput == null || foregroundOutput.trim().isEmpty()) {
+            foregroundOutput = manager.executeMonitorCommand("dumpsys window windows");
+        }
+        String foreground = GameBridgeModel.foreground(foregroundOutput);
+        if (foreground.isEmpty()) {
+            report("Shizuku: waiting for foreground app");
+            return;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            releaseShizukuPanel();
+            report("Allow display over other apps");
+            return;
+        }
+        GameBridgeModel.Sample sample = new GameBridgeModel.Sample();
+        sample.root = true;
+        sample.module = true;
+        sample.complete = true;
+        sample.foreground = foreground;
+        if (RaiRinGameListStore.contains(this, foreground)) sample.games.add(foreground);
+        String next = state.observe(sample);
+        if (next != null) {
+            if (next.isEmpty()) {
+                releaseShizukuPanel();
+            } else {
+                startShizukuPanel(next);
+            }
+        }
+        report(state.active.isEmpty() ? "Shizuku monitor online" : "Panel active: " + state.active);
+    }
+
+    private void startShizukuPanel(String packageName) {
+        boolean restart = shizukuOwnsPanel && !packageName.equals(state.active);
+        if (restart) stopService(panelIntent());
+        try {
+            startService(panelIntent());
+            shizukuOwnsPanel = true;
+            state.committed(packageName);
+            getSharedPreferences("rr_panel_bridge", 0).edit()
+                    .putString("owned_package", packageName).apply();
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Shizuku panel start failed", e);
+            report("Panel start failed; check overlay permission");
+            state.reset();
+        }
+    }
+
+    private void releaseShizukuPanel() {
+        if (shizukuOwnsPanel) {
+            try { stopService(panelIntent()); } catch (RuntimeException ignored) { }
+            shizukuOwnsPanel = false;
+        }
+        getSharedPreferences("rr_panel_bridge", 0).edit().remove("owned_package").apply();
+        state.reset();
+    }
+
     private void tick() {
         if (closing || accessibilityMode || SystemClock.elapsedRealtime() < retryAt) return;
+        RaiRinShizukuManager shizuku = RaiRinShizukuManager.get();
+        RaiRinShizukuManager.State shizukuState = shizuku.getState();
+        if (shizukuState == RaiRinShizukuManager.State.BOUND) {
+            try { tickWithShizuku(shizuku); }
+            catch (Exception e) {
+                Log.e(TAG, "Shizuku monitor failed", e);
+                report("Shizuku monitor failed: " + e.getMessage());
+                retryAt = SystemClock.elapsedRealtime() + 10000;
+            }
+            return;
+        }
+        if (shizukuState == RaiRinShizukuManager.State.NEEDS_PERMISSION
+                || shizukuState == RaiRinShizukuManager.State.BINDING
+                || shizukuState == RaiRinShizukuManager.State.READY) {
+            report(shizukuState == RaiRinShizukuManager.State.NEEDS_PERMISSION
+                    ? "Shizuku permission required" : "Connecting to Shizuku");
+            return;
+        }
         try {
             if (!getSystemService(PowerManager.class).isInteractive()) {
                 release();
@@ -332,6 +417,7 @@ public final class GameBridgeService extends Service {
             try { stopService(panelIntent()); } catch (RuntimeException ignored) { }
             accessibilityOwnsPanel = false;
         }
+        releaseShizukuPanel();
         status = "Panel detection stopped";
         heartbeat = SystemClock.elapsedRealtime();
         if (runningInstance == this) runningInstance = null;

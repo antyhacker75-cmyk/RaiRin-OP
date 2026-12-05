@@ -28,12 +28,7 @@
             </intent-filter>
         </activity>
         <activity android:exported="false" android:name="com.rairin.booster.PermissionActivity" android:screenOrientation="portrait"/>
-        <activity android:exported="true" android:name="com.rairin.booster.ShizukuAccessActivity" android:label="RaiRin Access Setup" android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-        </activity>
+        <activity android:exported="false" android:name="com.rairin.booster.ShizukuAccessActivity" android:label="RaiRin Access Setup" android:screenOrientation="portrait"/>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.rairin.booster.DashboardActivity" android:screenOrientation="sensorLandscape" android:theme="@style/APKTOOL_RENAMED_0x7f110278"/>
         <activity android:exported="false" android:name="com.rairin.booster.RecordListActivity" android:screenOrientation="fullSensor" android:theme="@style/APKTOOL_RENAMED_0x7f11027a"/>
         <activity android:exported="false" android:name="com.rairin.booster.RecordDetailActivity" android:screenOrientation="fullSensor" android:theme="@style/APKTOOL_RENAMED_0x7f11027a"/>

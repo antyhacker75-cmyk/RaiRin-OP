@@ -16,7 +16,7 @@ public final class RaiRinShizukuManager {
     private static final String TAG = "RaiRinShizuku";
     private static final int REQUEST_CODE = 7301;
     private static final String SERVICE_TAG = "RaiRinShellService";
-    private static final int SERVICE_VERSION = 1;
+    private static final int SERVICE_VERSION = 2;
 
     public enum State { UNAVAILABLE, NEEDS_PERMISSION, READY, BINDING, BOUND, ERROR }
 

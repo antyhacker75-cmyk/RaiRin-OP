@@ -18,14 +18,24 @@ public final class ShizukuAccessActivity extends Activity {
     private TextView status;
     private TextView detail;
     private Button authorize;
-    private final Shizuku.OnBinderReceivedListener binderReceived = this::refresh;
-    private final Shizuku.OnBinderDeadListener binderDead = this::refresh;
+    private final Shizuku.OnBinderReceivedListener binderReceived =
+        new Shizuku.OnBinderReceivedListener() {
+            @Override public void onBinderReceived() { refresh(); }
+        };
+    private final Shizuku.OnBinderDeadListener binderDead =
+        new Shizuku.OnBinderDeadListener() {
+            @Override public void onBinderDead() { refresh(); }
+        };
     private final Shizuku.OnRequestPermissionResultListener permissionResult =
-        (requestCode, grantResult) -> {
-            if (requestCode == REQUEST_SHIZUKU) {
-                refresh();
-                Toast.makeText(this, grantResult == PackageManager.PERMISSION_GRANTED
-                    ? "Shizuku access granted" : "Shizuku access denied", Toast.LENGTH_SHORT).show();
+        new Shizuku.OnRequestPermissionResultListener() {
+            @Override public void onRequestPermissionResult(int requestCode, int grantResult) {
+                if (requestCode == REQUEST_SHIZUKU) {
+                    refresh();
+                    Toast.makeText(ShizukuAccessActivity.this,
+                        grantResult == PackageManager.PERMISSION_GRANTED
+                            ? "Shizuku access granted" : "Shizuku access denied",
+                        Toast.LENGTH_SHORT).show();
+                }
             }
         };
 
@@ -56,7 +66,9 @@ public final class ShizukuAccessActivity extends Activity {
 
         authorize = new Button(this);
         authorize.setText("Grant Shizuku permission");
-        authorize.setOnClickListener(v -> requestShizukuPermission());
+        authorize.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { requestShizukuPermission(); }
+        });
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         buttonParams.topMargin = dp(24);

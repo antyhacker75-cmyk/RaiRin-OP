@@ -118,6 +118,33 @@ public final class RaiRinShizukuManager {
 
     public synchronized State getState() { return state; }
 
+    /** Executes only the monitor's fixed, read-only shell queries through Shizuku. */
+    public String executeMonitorCommand(String command) throws Exception {
+        IBinder binder = remote;
+        if (state != State.BOUND || binder == null || !binder.isBinderAlive()) {
+            throw new IllegalStateException("Shizuku UserService is not connected");
+        }
+        if (!"dumpsys activity activities".equals(command)
+                && !"dumpsys window windows".equals(command)
+                && !"pidof RaiRin-game".equals(command)) {
+            throw new SecurityException("Unsupported monitor command");
+        }
+        android.os.Parcel data = android.os.Parcel.obtain();
+        android.os.Parcel reply = android.os.Parcel.obtain();
+        try {
+            data.writeInterfaceToken("com.rairin.booster.IRaiRinShizukuService");
+            data.writeString(command);
+            if (!binder.transact(IBinder.FIRST_CALL_TRANSACTION + 1, data, reply, 0)) {
+                throw new android.os.RemoteException("Shizuku monitor command was rejected");
+            }
+            reply.readException();
+            return reply.readString();
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
     public void requestPermission() {
         try {
             if (!Shizuku.pingBinder()) {

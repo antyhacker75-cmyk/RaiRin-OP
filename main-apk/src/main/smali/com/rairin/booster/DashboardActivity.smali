@@ -6805,6 +6805,8 @@
 
     invoke-static {v8}, Lcom/rairin/booster/RaiRinShizukuPrompt;->show(Landroid/app/Activity;)V
 
+    invoke-static {v8}, Lcom/rairin/booster/GameBridgeService;->start(Landroid/content/Context;)V
+
     .line 17
     .line 18
     .line 19

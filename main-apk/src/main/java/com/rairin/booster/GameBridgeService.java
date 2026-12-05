@@ -363,8 +363,8 @@ public final class GameBridgeService extends Service {
             report(state.active.isEmpty() ? "online" : "Panel active: " + state.active);
         } catch (Exception e) {
             Log.e(TAG, "Panel detection failed", e);
-            report("Panel detection failed: check root access");
-            retryAt = SystemClock.elapsedRealtime() + 30000;
+            report("Root unavailable. Start Shizuku and grant RaiRin access, or enable root.");
+            retryAt = SystemClock.elapsedRealtime() + 10000;
         }
     }
     private void transition(final String next) throws Exception {

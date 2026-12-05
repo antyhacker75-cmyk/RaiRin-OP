@@ -112,13 +112,25 @@ public final class GameBridgeService extends Service {
         runningInstance = this;
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Game panel detection", NotificationManager.IMPORTANCE_LOW));
-        startForeground(NOTICE, notification("Waiting for root and module"));
+        startForeground(NOTICE, notification("Waiting for selected games"));
         String previous = getSharedPreferences("rr_panel_bridge", 0).getString("owned_package", "");
         if (GameBridgeModel.validPackage(previous)) {
             ownsPanel = true;
             state.committed(previous);
         }
     }
+    private boolean isAccessibilityDetectionEnabled() {
+        try {
+            String enabled = Settings.Secure.getString(getContentResolver(),
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            return enabled != null && enabled.contains(
+                    getPackageName() + "/com.rairin.booster.OverMeeAccessibilityService");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not read accessibility state", e);
+            return false;
+        }
+    }
+
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACCESSIBILITY_GAME.equals(intent.getAction())) {
             handleAccessibilityPackage(intent.getStringExtra("foreground_package"));
@@ -133,6 +145,13 @@ public final class GameBridgeService extends Service {
             }});
             return START_NOT_STICKY;
         }
+        // Accessibility can detect foreground games without su, a module, or Shizuku.
+        if (isAccessibilityDetectionEnabled()) {
+            accessibilityMode = true;
+            report("online");
+            return START_STICKY;
+        }
+        // Keep the legacy root/module monitor only as a fallback when Accessibility is disabled.
         rootMonitorRequested = true;
         if (!started) {
             started = true;

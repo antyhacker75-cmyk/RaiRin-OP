@@ -56,7 +56,12 @@ public final class RaiRinGameListStore {
         return temp.renameTo(target);
     }
 
-    public static synchronized boolean update(Context context, String packageName, boolean add) {
+    public static boolean isGameListPath(String path) {
+        return path != null && path.endsWith("/gamelist.txt");
+    }
+
+    public static synchronized boolean update(Context context, String packageName, boolean add, String path) {
+        if (!isGameListPath(path)) return true;
         if (context == null || packageName == null ||
                 !packageName.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) return false;
         LinkedHashSet<String> values = read(context);

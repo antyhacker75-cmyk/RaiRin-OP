@@ -36,8 +36,8 @@ public final class RaiRinShizukuService extends Binder {
             data.enforceInterface(DESCRIPTOR);
             String command = data.readString();
             try {
-                if (!"dumpsys activity activities".equals(command)
-                        && !"dumpsys window windows".equals(command)
+                if (!"dumpsys activity activities | grep -m 8 -E 'topResumedActivity|mResumedActivity|ResumedActivity'".equals(command)
+                        && !"dumpsys window windows | grep -m 8 -E 'mCurrentFocus|mFocusedApp'".equals(command)
                         && !"pidof RaiRin-game".equals(command)) {
                     throw new SecurityException("Command is not allowed");
                 }

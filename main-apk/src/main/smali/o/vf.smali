@@ -509,6 +509,30 @@
     .line 217
     invoke-static {v2, v0}, Lcom/rairin/booster/DashboardActivity;->r(Ljava/lang/String;Ljava/util/List;)V
 
+    # Verify the selected package was actually persisted before reporting success.
+    invoke-static {v2}, Lcom/rairin/booster/DashboardActivity;->M(Ljava/lang/String;)Ljava/util/ArrayList;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :cond_save_verified
+
+    new-instance v0, Lo/tg;
+
+    const/16 v8, 0x8
+
+    const-string v9, "Could not save app. Grant root access and try again."
+
+    invoke-direct {v0, v8, v7, v9}, Lo/tg;-><init>(ILcom/rairin/booster/DashboardActivity;Ljava/lang/String;)V
+
+    invoke-virtual {v7, v0}, Landroid/app/Activity;->runOnUiThread(Ljava/lang/Runnable;)V
+
+    return-void
+
+    :cond_save_verified
     .line 218
     .line 219
     .line 220

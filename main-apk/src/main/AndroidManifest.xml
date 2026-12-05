@@ -27,6 +27,12 @@
             </intent-filter>
         </activity>
         <activity android:exported="false" android:name="com.rairin.booster.PermissionActivity" android:screenOrientation="portrait"/>
+        <activity android:exported="true" android:name="com.rairin.booster.ShizukuAccessActivity" android:label="RaiRin Access Setup" android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
         <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:name="com.rairin.booster.DashboardActivity" android:screenOrientation="sensorLandscape" android:theme="@style/APKTOOL_RENAMED_0x7f110278"/>
         <activity android:exported="false" android:name="com.rairin.booster.RecordListActivity" android:screenOrientation="fullSensor" android:theme="@style/APKTOOL_RENAMED_0x7f11027a"/>
         <activity android:exported="false" android:name="com.rairin.booster.RecordDetailActivity" android:screenOrientation="fullSensor" android:theme="@style/APKTOOL_RENAMED_0x7f11027a"/>
@@ -71,6 +77,7 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>
             </intent-filter>
         </service>
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="com.rairin.booster.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
         <provider android:authorities="com.rairin.booster.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
             <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
             <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>

@@ -342,7 +342,6 @@ jobs:
           path: telegram-artifacts
 
       - name: Send APKs and module artifacts to Telegram (MTProto)
-        continue-on-error: true
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -351,17 +350,15 @@ jobs:
           TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
           BUILD_BRANCH: ${{ github.ref_name }}
           WEBSITE_URL: "https://my-angge.x10.mx/"
+          GITHUB_RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
           python3 -m pip install --user --upgrade telethon
 
-          SOURCE_COMMIT="$(git log -1 --format=%H -- . ':(exclude).github/workflows/**')"
-          if [ -z "$SOURCE_COMMIT" ]; then
-            echo "::error::Could not identify the latest source commit."
-            exit 1
-          fi
-          export BUILD_COMMIT="$SOURCE_COMMIT"
-          export BUILD_MESSAGE="$(git show -s --format=%s "$SOURCE_COMMIT")"
+          export BUILD_COMMIT="$GITHUB_SHA"
+          export BUILD_MESSAGE="$(git show -s --format=%s "$GITHUB_SHA")"
+          echo "Telegram upload source commit: $BUILD_COMMIT"
+          echo "GitHub Actions run: $GITHUB_RUN_ID"
 
           mapfile -t FILES < <(find "$GITHUB_WORKSPACE/telegram-artifacts" -type f \
             \( -name '*.apk' -o -name '*.zip' -o -name '*.so' \) | sort)
@@ -391,7 +388,8 @@ jobs:
           chat_id = int(chat_id) if chat_id.lstrip("-").isdigit() else chat_id
           branch = html.escape(os.environ.get("BUILD_BRANCH", "unknown"))
           message = html.escape(os.environ.get("BUILD_MESSAGE", "Build completed").splitlines()[0])
-          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:7])
+          commit = html.escape(os.environ.get("BUILD_COMMIT", "")[:12])
+          run_id = html.escape(os.environ.get("GITHUB_RUN_ID", "unknown"))
           website = html.escape(os.environ.get("WEBSITE_URL", ""), quote=True)
 
           async def start_with_flood_wait(client):

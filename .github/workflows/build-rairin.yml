@@ -407,15 +407,15 @@ jobs:
                       size_mb = os.path.getsize(upload_path) / (1024 * 1024)
                       size_label = "APK size" if extension.lower() == ".apk" else "File size"
                       caption = (
-                          "<b>RaiRin-OP — Android Build</b>\\n\\n"
-                          "<b>Branch:</b>\\n"
-                          "<code>" + branch + "</code>\\n\\n"
-                          "<b>Commit by:</b>\\n"
-                          "<code>Astro Renz</code>\\n\\n"
-                          "<b>Commit message:</b>\\n"
-                          "<code>" + message + "</code>\\n\\n"
-                          "<b>Commit hash:</b> #" + commit[:7] + "\\n"
-                          "<b>" + size_label + ":</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          "<b>RaiRin-OP — Android Build</b>\n\n"
+                          "<b>Branch:</b>\n"
+                          "<code>" + branch + "</code>\n\n"
+                          "<b>Commit by:</b>\n"
+                          "<code>Astro Renz</code>\n\n"
+                          "<b>Commit message:</b>\n"
+                          "<code>" + message + "</code>\n\n"
+                          "<b>Commit hash:</b> #" + commit[:7] + "\n"
+                          "<b>" + size_label + ":</b> " + f"{size_mb:.2f} MiB" + "\n\n"
                           '<a href="' + website + '">Visit Astro Renz</a>'
                       )
                       kwargs = {

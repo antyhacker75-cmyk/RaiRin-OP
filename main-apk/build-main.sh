@@ -8,12 +8,30 @@ BUILD_TOOLS="${ANDROID_BUILD_TOOLS:-$HOME/android-sdk/build-tools}"
 NDK_LLVM="${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64"
 NDK_SYSROOT="$NDK_LLVM/sysroot"
 OUT="$APP/out"
-mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/checks" "$APP/src/main/lib/arm64-v8a"
-"$JAVA_DIR/bin/javac" -source 8 -target 8 -bootclasspath "$SDK_JAR" -d "$OUT/classes" "$APP"/src/main/java/com/rairin/booster/GameBridge{Model,Service,Receiver}.java
+mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/checks" "$OUT/shizuku-deps" "$APP/src/main/lib/arm64-v8a"
+
+# Shizuku API 13.1.5 (MIT): API, provider, AIDL and shared runtime classes.
+SHIZUKU_VERSION="13.1.5"
+MAVEN_BASE="https://repo.maven.apache.org/maven2/dev/rikka/shizuku"
+for artifact in api provider aidl shared; do
+  archive="$OUT/shizuku-deps/$artifact-$SHIZUKU_VERSION.aar"
+  curl -fL --retry 3 "$MAVEN_BASE/$artifact/$SHIZUKU_VERSION/$artifact-$SHIZUKU_VERSION.aar" -o "$archive"
+  mkdir -p "$OUT/shizuku-deps/$artifact"
+  unzip -oq "$archive" classes.jar -d "$OUT/shizuku-deps/$artifact"
+  cp "$OUT/shizuku-deps/$artifact/classes.jar" "$OUT/shizuku-deps/$artifact.jar"
+done
+curl -fL --retry 3 \
+  "https://dl.google.com/dl/android/maven2/androidx/annotation/annotation/1.3.0/annotation-1.3.0.jar" \
+  -o "$OUT/shizuku-deps/annotation.jar"
+
+SHIZUKU_CP="$OUT/shizuku-deps/*"
+"$JAVA_DIR/bin/javac" -source 8 -target 8 -bootclasspath "$SDK_JAR" -classpath "$SHIZUKU_CP" -d "$OUT/classes" \
+  "$APP"/src/main/java/com/rairin/booster/GameBridge{Model,Service,Receiver}.java \
+  "$APP/src/main/java/com/rairin/booster/ShizukuAccessActivity.java"
 "$JAVA_DIR/bin/javac" -source 8 -target 8 -d "$OUT/checks" "$APP/src/main/java/com/rairin/booster/GameBridgeModel.java" "$APP/src/check/GameBridgeModelCheck.java"
 "$JAVA_DIR/bin/java" -cp "$OUT/checks" com.rairin.booster.GameBridgeModelCheck
 "$JAVA_DIR/bin/jar" cf "$OUT/bridge.jar" -C "$OUT/classes" .
-"$JAVA_DIR/bin/java" -Xmx512m -cp "$BUILD_TOOLS/lib/d8.jar" com.android.tools.r8.D8 --min-api 28 --lib "$SDK_JAR" --output "$OUT/dex" "$OUT/bridge.jar"
+"$JAVA_DIR/bin/java" -Xmx512m -cp "$BUILD_TOOLS/lib/d8.jar" com.android.tools.r8.D8 --min-api 28 --lib "$SDK_JAR" --output "$OUT/dex" "$OUT/bridge.jar" "$OUT/shizuku-deps/api.jar" "$OUT/shizuku-deps/provider.jar" "$OUT/shizuku-deps/aidl.jar" "$OUT/shizuku-deps/shared.jar"
 clang++ --target=aarch64-linux-android28 --sysroot="$NDK_SYSROOT" \
   -std=c++17 -O2 -Wall -Wextra -Werror -fPIC -shared -fvisibility=hidden \
   -fuse-ld=lld -nostdlib -nostdinc++ -isystem "$NDK_SYSROOT/usr/include/c++/v1" \

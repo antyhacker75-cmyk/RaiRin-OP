@@ -405,17 +405,18 @@ jobs:
                       sha256 = digest.hexdigest()
                       name = html.escape(upload_name)
                       size_mb = os.path.getsize(upload_path) / (1024 * 1024)
+                      size_label = "APK size" if extension.lower() == ".apk" else "File size"
                       caption = (
-                          "RaiRin-OP — Android Build\\n\\n"
-                          "Branch: " + branch + "\\n\\n"
-                          "Commit by: Astro Renz\\n"
-                          "Commit message: " + message + "\\n"
-                          "Commit hash: " + commit + "\\n"
-                          "Actions run: " + run_id + "\\n"
-                          "File: " + name + "\\n"
-                          "SHA-256: " + sha256 + "\\n"
-                          "Size: " + f"{size_mb:.2f} MiB" + "\\n\\n"
-                          "Visit Astro Renz: " + website
+                          "<b>RaiRin-OP — Android Build</b>\\n\\n"
+                          "<b>Branch:</b>\\n"
+                          "<code>" + branch + "</code>\\n\\n"
+                          "<b>Commit by:</b>\\n"
+                          "<code>Astro Renz</code>\\n\\n"
+                          "<b>Commit message:</b>\\n"
+                          "<code>" + message + "</code>\\n\\n"
+                          "<b>Commit hash:</b> #" + commit[:7] + "\\n"
+                          "<b>" + size_label + ":</b> " + f"{size_mb:.2f} MiB" + "\\n\\n"
+                          '<a href="' + website + '">Visit Astro Renz</a>'
                       )
                       kwargs = {
                           "entity": chat_id,

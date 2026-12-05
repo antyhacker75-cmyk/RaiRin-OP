@@ -260,9 +260,9 @@ public final class GameBridgeService extends Service {
             report("Shizuku monitor ready; screen off");
             return;
         }
-        String foregroundOutput = manager.executeMonitorCommand("dumpsys activity activities");
+        String foregroundOutput = manager.executeMonitorCommand("dumpsys activity activities | grep -m 8 -E 'topResumedActivity|mResumedActivity|ResumedActivity'");
         if (foregroundOutput == null || foregroundOutput.trim().isEmpty()) {
-            foregroundOutput = manager.executeMonitorCommand("dumpsys window windows");
+            foregroundOutput = manager.executeMonitorCommand("dumpsys window windows | grep -m 8 -E 'mCurrentFocus|mFocusedApp'");
         }
         String foreground = GameBridgeModel.foreground(foregroundOutput);
         if (foreground.isEmpty()) {

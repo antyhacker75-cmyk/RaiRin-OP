@@ -33,6 +33,8 @@ public final class GameBridgeService extends Service {
     private static final String CHANNEL = "rairin_panel_monitor";
     private static final int NOTICE = 2038;
     private static final String STOP = "com.rairin.booster.action.STOP_PANEL_MONITOR";
+    private static final String ACCESSIBILITY_GAME = "com.rairin.booster.action.ACCESSIBILITY_GAME";
+
     private static volatile String status = "Panel monitor starting";
     private static volatile long heartbeat;
     private static volatile WeakReference<TextView> statusView = new WeakReference<TextView>(null);
@@ -61,6 +63,10 @@ public final class GameBridgeService extends Service {
     private volatile Process command;
     private volatile boolean closing;
     private boolean started, ownsPanel;
+    private volatile boolean accessibilityMode;
+    private boolean rootMonitorRequested;
+    private boolean accessibilityOwnsPanel;
+
     private long retryAt;
     private String notificationText = "";
 
@@ -70,6 +76,18 @@ public final class GameBridgeService extends Service {
         } catch (RuntimeException e) {
             status = "Panel monitor unavailable";
             Log.e(TAG, "Cannot start panel monitor", e);
+        }
+    }
+    public static void onAccessibilityPackage(Context context, String packageName) {
+        Intent intent = new Intent(context, GameBridgeService.class)
+                .setAction(ACCESSIBILITY_GAME)
+                .putExtra("foreground_package", packageName == null ? "" : packageName);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent);
+            else context.startService(intent);
+        } catch (RuntimeException e) {
+            status = "Panel monitor unavailable";
+            Log.e(TAG, "Cannot deliver accessibility game event", e);
         }
     }
     public static String status() {
@@ -91,6 +109,10 @@ public final class GameBridgeService extends Service {
         }
     }
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACCESSIBILITY_GAME.equals(intent.getAction())) {
+            handleAccessibilityPackage(intent.getStringExtra("foreground_package"));
+            return START_STICKY;
+        }
         if (intent != null && STOP.equals(intent.getAction())) {
              
             closing = true;
@@ -100,6 +122,7 @@ public final class GameBridgeService extends Service {
             }});
             return START_NOT_STICKY;
         }
+        rootMonitorRequested = true;
         if (!started) {
             started = true;
             worker.scheduleWithFixedDelay(new Runnable() { @Override public void run() { tick(); } }, 0, 2, TimeUnit.SECONDS);
@@ -167,8 +190,37 @@ public final class GameBridgeService extends Service {
             "printf '%s\\n' \"$f\"; " +
             "if [ -z \"$f\" ]; then dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; fi; echo RR_END";
 
+    private void handleAccessibilityPackage(String packageName) {
+        accessibilityMode = true;
+        boolean selected = GameBridgeModel.validPackage(packageName)
+                && RaiRinGameListStore.contains(this, packageName);
+        if (selected && Settings.canDrawOverlays(this)) {
+            if (!accessibilityOwnsPanel && !BoosterService.C) {
+                try {
+                    startService(panelIntent());
+                    accessibilityOwnsPanel = true;
+                } catch (RuntimeException e) {
+                    Log.e(TAG, "Accessibility panel start failed", e);
+                    report("Panel start failed; check overlay permission");
+                    return;
+                }
+            }
+            report("Panel active: " + packageName);
+            return;
+        }
+        if (accessibilityOwnsPanel) {
+            stopService(panelIntent());
+            accessibilityOwnsPanel = false;
+        }
+        if (rootMonitorRequested) {
+            accessibilityMode = false;
+            report(selected ? "Allow display over other apps" : "online");
+        } else {
+            stopSelf();
+        }
+    }
     private void tick() {
-        if (closing || SystemClock.elapsedRealtime() < retryAt) return;
+        if (closing || accessibilityMode || SystemClock.elapsedRealtime() < retryAt) return;
         try {
             if (!getSystemService(PowerManager.class).isInteractive()) {
                 release();
@@ -246,6 +298,10 @@ public final class GameBridgeService extends Service {
     }
     @Override public void onDestroy() {
         closing = true;
+        if (accessibilityOwnsPanel) {
+            try { stopService(panelIntent()); } catch (RuntimeException ignored) { }
+            accessibilityOwnsPanel = false;
+        }
         status = "Panel detection stopped";
         heartbeat = SystemClock.elapsedRealtime();
         Process process = command;

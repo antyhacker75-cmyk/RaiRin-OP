@@ -397,7 +397,7 @@ jobs:
                       print(f"Telegram rate limit: waiting {wait_seconds} seconds ({attempt}/3).")
                       await asyncio.sleep(wait_seconds)
 
-          async def progress(current, total):
+          def progress(current, total):
               percent = current * 100 / total if total else 0
               print(f"Upload: {percent:.1f}% ({current}/{total} bytes)", end="\r", flush=True)
 

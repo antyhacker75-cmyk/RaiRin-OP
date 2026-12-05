@@ -169,7 +169,6 @@ jobs:
             echo "ANDROID_NDK_ROOT=$NDK_DIR"
             echo "ANDROID_JAR=$SDK_ROOT/platforms/android-36/android.jar"
             echo "ANDROID_BUILD_TOOLS=$BUILD_TOOLS"
-            echo "AAPT2=$BUILD_TOOLS/aapt2"
             echo "ZIPALIGN=$BUILD_TOOLS/zipalign"
             echo "RAIRIN_JAVA_DIR=$JAVA_HOME"
             echo "RAIRIN_CARGO=$HOME/.cargo/bin/cargo"
@@ -249,6 +248,16 @@ jobs:
         run: |
           set -euo pipefail
           bash main-module/build-module.sh
+
+      - name: Prepare executable AAPT2 for Apktool
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$ANDROID_BUILD_TOOLS/aapt2"
+          cp "$ANDROID_BUILD_TOOLS/aapt2" "$RUNNER_TEMP/rairin-aapt2"
+          chmod 755 "$RUNNER_TEMP/rairin-aapt2"
+          "$RUNNER_TEMP/rairin-aapt2" version
+          echo "AAPT2=$RUNNER_TEMP/rairin-aapt2" >> "$GITHUB_ENV"
 
       - name: Build RaiRin main APK
         run: |

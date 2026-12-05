@@ -2970,7 +2970,7 @@
     if-eqz v6, :cond_3
 
     # Use PackageManager when the optional module game list is unavailable.
-    invoke-virtual {p0}, Lcom/rairin/booster/DashboardActivity;->O()Ljava/util/ArrayList;
+    invoke-virtual {v0}, Lcom/rairin/booster/DashboardActivity;->O()Ljava/util/ArrayList;
     move-result-object v7
     goto :cond_3
 

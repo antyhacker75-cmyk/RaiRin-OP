@@ -27,7 +27,9 @@ curl -fL --retry 3 \
 SHIZUKU_CP="$OUT/shizuku-deps/*"
 "$JAVA_DIR/bin/javac" -source 8 -target 8 -bootclasspath "$SDK_JAR" -classpath "$SHIZUKU_CP" -d "$OUT/classes" \
   "$APP"/src/main/java/com/rairin/booster/GameBridge{Model,Service,Receiver}.java \
-  "$APP/src/main/java/com/rairin/booster/ShizukuAccessActivity.java"
+  "$APP/src/main/java/com/rairin/booster/ShizukuAccessActivity.java" \\
+  "$APP/src/main/java/com/rairin/booster/RaiRinShizukuManager.java" \\
+  "$APP/src/main/java/com/rairin/booster/RaiRinShizukuService.java"
 "$JAVA_DIR/bin/javac" -source 8 -target 8 -d "$OUT/checks" "$APP/src/main/java/com/rairin/booster/GameBridgeModel.java" "$APP/src/check/GameBridgeModelCheck.java"
 "$JAVA_DIR/bin/java" -cp "$OUT/checks" com.rairin.booster.GameBridgeModelCheck
 "$JAVA_DIR/bin/jar" cf "$OUT/bridge.jar" -C "$OUT/classes" .

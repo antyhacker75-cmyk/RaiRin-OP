@@ -254,6 +254,8 @@
 .method public final onAccessibilityEvent(Landroid/view/accessibility/AccessibilityEvent;)V
     .locals 0
 
+    invoke-static {p0, p1}, Lcom/rairin/booster/RaiRinOverlayAutoStart;->onEvent(Landroid/accessibilityservice/AccessibilityService;Landroid/view/accessibility/AccessibilityEvent;)V
+
     return-void
 .end method
 

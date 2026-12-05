@@ -16,7 +16,7 @@ public final class RaiRinShizukuManager {
     private static final String TAG = "RaiRinShizuku";
     private static final int REQUEST_CODE = 7301;
     private static final String SERVICE_TAG = "RaiRinShellService";
-    private static final int SERVICE_VERSION = 2;
+    private static final int SERVICE_VERSION = 3;
 
     public enum State { UNAVAILABLE, NEEDS_PERMISSION, READY, BINDING, BOUND, ERROR }
 
@@ -124,8 +124,8 @@ public final class RaiRinShizukuManager {
         if (state != State.BOUND || binder == null || !binder.isBinderAlive()) {
             throw new IllegalStateException("Shizuku UserService is not connected");
         }
-        if (!"dumpsys activity activities".equals(command)
-                && !"dumpsys window windows".equals(command)
+        if (!"dumpsys activity activities | grep -m 8 -E 'topResumedActivity|mResumedActivity|ResumedActivity'".equals(command)
+                && !"dumpsys window windows | grep -m 8 -E 'mCurrentFocus|mFocusedApp'".equals(command)
                 && !"pidof RaiRin-game".equals(command)) {
             throw new SecurityException("Unsupported monitor command");
         }

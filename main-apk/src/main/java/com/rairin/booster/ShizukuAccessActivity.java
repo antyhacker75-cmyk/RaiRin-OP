@@ -114,7 +114,8 @@ public final class ShizukuAccessActivity extends Activity {
     }
 
     private void refresh() {
-        runOnUiThread(() -> {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
             boolean connected = false;
             boolean granted = false;
             int uid = -1;
@@ -142,6 +143,7 @@ public final class ShizukuAccessActivity extends Activity {
                 detail.setText("Start the Shizuku service, then return here. RaiRin will detect the connection automatically.");
                 authorize.setEnabled(true);
                 authorize.setText("Check Shizuku connection");
+            }
             }
         });
     }

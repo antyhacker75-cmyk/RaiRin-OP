@@ -223,6 +223,10 @@
     .line 70
     check-cast v5, Ljava/lang/Runnable;
 
+    # Keep the selected game in app-private storage when root is unavailable.
+    invoke-static {v7, v1, v3}, Lcom/rairin/booster/RaiRinGameListStore;->update(Landroid/content/Context;Ljava/lang/String;Z)Z
+    move-result v8
+
     .line 71
     .line 72
     sget-object v0, Lcom/rairin/booster/DashboardActivity;->b:[Ljava/lang/String;
@@ -510,11 +514,7 @@
     invoke-static {v2, v0}, Lcom/rairin/booster/DashboardActivity;->r(Ljava/lang/String;Ljava/util/List;)V
 
     # Verify the selected package was actually persisted before reporting success.
-    invoke-static {v2}, Lcom/rairin/booster/DashboardActivity;->M(Ljava/lang/String;)Ljava/util/ArrayList;
-
-    move-result-object v0
-
-    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+    invoke-static {v7, v1}, Lcom/rairin/booster/RaiRinGameListStore;->contains(Landroid/content/Context;Ljava/lang/String;)Z
 
     move-result v0
 
@@ -524,7 +524,7 @@
 
     const/16 v8, 0x8
 
-    const-string v9, "Could not save app. Grant root access and try again."
+    const-string v9, "Could not save app to the game list. Please try again."
 
     invoke-direct {v0, v8, v7, v9}, Lo/tg;-><init>(ILcom/rairin/booster/DashboardActivity;Ljava/lang/String;)V
 

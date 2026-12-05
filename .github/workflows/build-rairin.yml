@@ -288,7 +288,7 @@ jobs:
       - name: Upload all build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: RaiRin-OP-build
+          name: RaiRin-OP-build-${{ github.run_id }}
           if-no-files-found: error
           path: |
             main-apk/out/RaiRin-main-2.2.38.apk
@@ -338,7 +338,7 @@ jobs:
       - name: Download build outputs
         uses: actions/download-artifact@v4
         with:
-          name: RaiRin-OP-build
+          name: RaiRin-OP-build-${{ github.run_id }}
           path: telegram-artifacts
 
       - name: Send APKs and module artifacts to Telegram (MTProto)
@@ -353,6 +353,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
+          set -euo pipefail
           python3 -m pip install --user --upgrade telethon
 
           export BUILD_COMMIT="$GITHUB_SHA"
@@ -369,8 +370,10 @@ jobs:
 
           python3 - "${FILES[@]}" <<'PY'
           import asyncio
+          import hashlib
           import html
           import os
+          import shutil
           import sys
           from telethon import TelegramClient
           from telethon.errors import FloodWaitError
@@ -413,21 +416,34 @@ jobs:
               try:
                   await start_with_flood_wait(client)
                   for index, path in enumerate(files, 1):
-                      name = html.escape(os.path.basename(path))
-                      size_mb = os.path.getsize(path) / (1024 * 1024)
+                      original_name = os.path.basename(path)
+                      stem, extension = os.path.splitext(original_name)
+                      upload_name = f"{stem}-run{run_id}-{commit[:7]}{extension}"
+                      upload_path = os.path.join(os.path.dirname(path), upload_name)
+                      if upload_path != path:
+                          shutil.copy2(path, upload_path)
+                      digest = hashlib.sha256()
+                      with open(upload_path, "rb") as source:
+                          for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                              digest.update(chunk)
+                      sha256 = digest.hexdigest()
+                      name = html.escape(upload_name)
+                      size_mb = os.path.getsize(upload_path) / (1024 * 1024)
                       caption = (
-                          "RaiRin-OP — Android Build\n\n"
-                          "Branch: " + branch + "\n\n"
-                          "Commit by: Astro Renz\n"
-                          "Commit message: " + message + "\n"
-                          "Commit hash: #" + commit + "\n"
-                          "File: " + name + "\n"
-                          "Size: " + f"{size_mb:.2f} MiB" + "\n\n"
+                          "RaiRin-OP — Android Build\\n\\n"
+                          "Branch: " + branch + "\\n\\n"
+                          "Commit by: Astro Renz\\n"
+                          "Commit message: " + message + "\\n"
+                          "Commit hash: " + commit + "\\n"
+                          "Actions run: " + run_id + "\\n"
+                          "File: " + name + "\\n"
+                          "SHA-256: " + sha256 + "\\n"
+                          "Size: " + f"{size_mb:.2f} MiB" + "\\n\\n"
                           "Visit Astro Renz: " + website
                       )
                       kwargs = {
                           "entity": chat_id,
-                          "file": path,
+                          "file": upload_path,
                           "caption": caption,
                           "parse_mode": "html",
                           "force_document": True,
@@ -435,9 +451,9 @@ jobs:
                       }
                       if topic_id:
                           kwargs["reply_to"] = int(topic_id)
-                      print(f"Sending {index}/{len(files)}: {name}")
+                      print(f"Sending {index}/{len(files)}: {name} SHA-256={sha256}")
                       await client.send_file(**kwargs)
-                      print(f"Sent: {name}")
+                      print(f"Sent: {name} SHA-256={sha256}")
               finally:
                   await client.disconnect()
 

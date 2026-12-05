@@ -41,7 +41,7 @@ public final class RaiRinShizukuService extends Binder {
                         && !"pidof RaiRin-game".equals(command)) {
                     throw new SecurityException("Command is not allowed");
                 }
-                Process process = new ProcessBuilder("sh", "-c", command)
+                java.lang.Process process = new ProcessBuilder("sh", "-c", command)
                         .redirectErrorStream(true).start();
                 java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream();
                 java.io.InputStream input = process.getInputStream();

@@ -513,11 +513,22 @@
     .line 217
     invoke-static {v2, v0}, Lcom/rairin/booster/DashboardActivity;->r(Ljava/lang/String;Ljava/util/List;)V
 
-    # Verify the selected package was actually persisted before reporting success.
-    invoke-static {v7, v1}, Lcom/rairin/booster/RaiRinGameListStore;->contains(Landroid/content/Context;Ljava/lang/String;)Z
+    # Verify Gamelist from app storage, but keep Whitelist root-backed.
+    invoke-static {v2}, Lcom/rairin/booster/RaiRinGameListStore;->isGameListPath(Ljava/lang/String;)Z
+    move-result v8
+    if-eqz v8, :verify_root_list
 
+    invoke-static {v7, v1}, Lcom/rairin/booster/RaiRinGameListStore;->contains(Landroid/content/Context;Ljava/lang/String;)Z
+    move-result v0
+    goto :verify_saved_list
+
+    :verify_root_list
+    invoke-static {v2}, Lcom/rairin/booster/DashboardActivity;->M(Ljava/lang/String;)Ljava/util/ArrayList;
+    move-result-object v0
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
     move-result v0
 
+    :verify_saved_list
     if-nez v0, :cond_save_verified
 
     new-instance v0, Lo/tg;

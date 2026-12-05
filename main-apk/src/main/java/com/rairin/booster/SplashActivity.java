@@ -28,6 +28,8 @@ public class SplashActivity extends g3 {
 
     public final void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        RaiRinShizukuManager.get().init(this, null);
+        RaiRinShizukuManager.get().requestPermission();
         IntegrityGate.c(this);
         ((((Activity) this).getWindow()).getDecorView()).setSystemUiVisibility(5894);
         ((g3) this).setContentView(2131427362);

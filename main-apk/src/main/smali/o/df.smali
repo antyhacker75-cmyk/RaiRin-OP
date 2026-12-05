@@ -648,6 +648,8 @@
     .line 254
     move-result-object v6
 
+    invoke-static {v15, v6}, Lcom/rairin/booster/RaiRinGameListStore;->merge(Landroid/content/Context;Ljava/util/ArrayList;)V
+
     .line 255
     const-string v7, "/data/adb/modules/RaiRin-AI/cortex/thunderclash/whitelist.txt"
 

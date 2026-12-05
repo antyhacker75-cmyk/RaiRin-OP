@@ -108,6 +108,20 @@ public final class GameBridgeService extends Service {
         return new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
                 .putExtra("foreground_start", true);
     }
+
+    /**
+     * Start the panel as a foreground service on Android 8+.
+     * GameBridgeService is already foreground, but using the matching API here
+     * avoids relying on background-service start allowances on newer Android.
+     */
+    private void startPanelService() {
+        Intent intent = panelIntent();
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
+        }
+    }
     @Override public void onCreate() {
         super.onCreate();
         runningInstance = this;
@@ -230,7 +244,7 @@ public final class GameBridgeService extends Service {
         if (selected && Settings.canDrawOverlays(this)) {
             if (!accessibilityOwnsPanel) {
                 try {
-                    startService(panelIntent());
+                    startPanelService();
                     accessibilityOwnsPanel = true;
                 } catch (RuntimeException e) {
                     Log.e(TAG, "Accessibility panel start failed", e);
@@ -295,7 +309,7 @@ public final class GameBridgeService extends Service {
         boolean restart = shizukuOwnsPanel && !packageName.equals(state.active);
         if (restart) stopService(panelIntent());
         try {
-            startService(panelIntent());
+            startPanelService();
             shizukuOwnsPanel = true;
             state.committed(packageName);
             getSharedPreferences("rr_panel_bridge", 0).edit()
@@ -384,7 +398,7 @@ public final class GameBridgeService extends Service {
         main.post(new Runnable() { @Override public void run() {
             if (closing) return;
             if (restart) stopService(panelIntent());
-            try { startService(panelIntent()); }
+            try { startPanelService(); }
             catch (RuntimeException e) {
                 Log.e(TAG, "Panel start failed", e);
                 report("Panel start failed; reopen RaiRin");

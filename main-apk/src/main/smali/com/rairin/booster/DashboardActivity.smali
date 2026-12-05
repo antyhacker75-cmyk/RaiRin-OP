@@ -2965,6 +2965,8 @@
 
     .line 80
     :cond_1
+    # Merge app-owned selections so Shizuku/no-root additions appear on dashboard.
+    invoke-static {v0, v7}, Lcom/rairin/booster/RaiRinGameListStore;->merge(Landroid/content/Context;Ljava/util/ArrayList;)V
     :cond_3
     invoke-static/range {p0 .. p0}, Lo/e7;->a(Landroid/content/Context;)Ljava/io/File;
 

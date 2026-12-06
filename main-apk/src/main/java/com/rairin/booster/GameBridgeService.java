@@ -149,12 +149,7 @@ public final class GameBridgeService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACCESSIBILITY_GAME.equals(intent.getAction())) {
-            handleAccessibilityPackage(intent.getStringExtra("foreground_package"));
-            return START_STICKY;
-        }
         if (intent != null && STOP.equals(intent.getAction())) {
-             
             closing = true;
             worker.execute(new Runnable() { @Override public void run() {
                 release();
@@ -162,19 +157,27 @@ public final class GameBridgeService extends Service {
             }});
             return START_NOT_STICKY;
         }
-        // Initialize Shizuku before selecting the monitor backend.
+
+        // Every entry path (including the first accessibility event) must initialize
+        // the monitor backend before handling the event. Previously ACCESSIBILITY_GAME
+        // returned early and skipped this initialization entirely.
         RaiRinShizukuManager.get().init(this, null);
-        // Accessibility can detect foreground games without su, a module, or Shizuku.
-        if (isAccessibilityDetectionEnabled()) {
-            accessibilityMode = true;
-            report("online");
-            return START_STICKY;
+        accessibilityMode = isAccessibilityDetectionEnabled();
+
+        if (!accessibilityMode) {
+            rootMonitorRequested = true;
+            if (!started) {
+                started = true;
+                worker.scheduleWithFixedDelay(new Runnable() {
+                    @Override public void run() { tick(); }
+                }, 0, 2, TimeUnit.SECONDS);
+            }
+        } else {
+            report("Accessibility monitor online");
         }
-        // Keep the legacy root/module monitor only as a fallback when Accessibility is disabled.
-        rootMonitorRequested = true;
-        if (!started) {
-            started = true;
-            worker.scheduleWithFixedDelay(new Runnable() { @Override public void run() { tick(); } }, 0, 2, TimeUnit.SECONDS);
+
+        if (intent != null && ACCESSIBILITY_GAME.equals(intent.getAction())) {
+            handleAccessibilityPackage(intent.getStringExtra("foreground_package"));
         }
         return START_STICKY;
     }

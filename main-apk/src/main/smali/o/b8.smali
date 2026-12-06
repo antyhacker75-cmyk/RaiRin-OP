@@ -650,6 +650,9 @@
     .line 306
     invoke-virtual {v6}, Ljava/lang/String;->trim()Ljava/lang/String;
 
+    .line 307
+    .line 308
+    .line 309
     move-result-object v6
 
     const-string v7, "YOUR_GOOGLE_API_KEY_"
@@ -659,11 +662,6 @@
     move-result v7
 
     if-nez v7, :cond_4
-
-    .line 307
-    .line 308
-    .line 309
-    move-result-object v6
 
     .line 310
     invoke-virtual {v6}, Ljava/lang/String;->isEmpty()Z
@@ -734,7 +732,7 @@
 
     .line 342
     .line 343
-    const-string v9, "gemini-3.5-flash-lite"
+    const-string v9, "gemini-3.1-flash-lite"
 
     .line 344
     .line 345

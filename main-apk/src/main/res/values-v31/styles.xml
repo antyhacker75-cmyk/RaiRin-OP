@@ -246,4 +246,8 @@
         <item name="APKTOOL_RENAMED_0x7f030128">@color/APKTOOL_RENAMED_0x7f0501d6</item>
         <item name="APKTOOL_RENAMED_0x7f030236">true</item>
     </style>
+    <style name="ASBoostSplashTheme" parent="@style/APKTOOL_RENAMED_0x7f11027a">
+        <item name="android:windowSplashScreenBackground">#121212</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/APKTOOL_RENAMED_0x7f0700d4</item>
+    </style>
 </resources>

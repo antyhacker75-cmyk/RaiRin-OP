@@ -1178,7 +1178,7 @@
 
     .line 546
     :goto_a
-    invoke-interface {v20}, Ljava/util/Iterator;->hasNext()Z
+    invoke-interface/range {v20 .. v20}, Ljava/util/Iterator;->hasNext()Z
 
     .line 547
     .line 548
@@ -1190,7 +1190,7 @@
 
     .line 551
     .line 552
-    invoke-interface {v20}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    invoke-interface/range {v20 .. v20}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     .line 553
     .line 554

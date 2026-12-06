@@ -732,7 +732,7 @@
 
     .line 342
     .line 343
-    const-string v9, "gemini-3.1-flash-lite"
+    const-string v9, "gemini-3.7-flash"
 
     .line 344
     .line 345

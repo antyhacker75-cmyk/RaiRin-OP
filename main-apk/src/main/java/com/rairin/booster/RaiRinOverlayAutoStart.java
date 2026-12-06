@@ -15,8 +15,10 @@ public final class RaiRinOverlayAutoStart {
     private RaiRinOverlayAutoStart() { }
 
     public static void onEvent(AccessibilityService service, AccessibilityEvent event) {
-        if (service == null || event == null ||
-                event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+        if (service == null || event == null) return;
+        int eventType = event.getEventType();
+        if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED) return;
         CharSequence name = event.getPackageName();
         final String pkg = name == null ? "" : name.toString();
         if (pkg.equals(lastSent) || pkg.equals(pendingPackage)) return;

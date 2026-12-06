@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<accessibility-service android:description="@string/APKTOOL_RENAMED_0x7f1000fc" android:settingsActivity="com.rairin.booster.OverMeeActivity" android:accessibilityEventTypes="typeWindowStateChanged" android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="1000" android:canRetrieveWindowContent="false"
+<accessibility-service android:description="@string/APKTOOL_RENAMED_0x7f1000fc" android:settingsActivity="com.rairin.booster.OverMeeActivity" android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged" android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="1000" android:canRetrieveWindowContent="false"
   xmlns:android="http://schemas.android.com/apk/res/android" />

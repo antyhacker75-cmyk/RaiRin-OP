@@ -65,7 +65,7 @@
     .line 14
     .line 15
     .line 16
-    const-string v0, "\u26a0\ufe0f Please set Gemini API Keys in GAME SETTINGS \u2192 Gemini API Keys first!"
+    const-string v0, "\u26a0\ufe0f Please set your OpenRouter API Key in GAME SETTINGS first!"
 
     .line 17
     .line 18

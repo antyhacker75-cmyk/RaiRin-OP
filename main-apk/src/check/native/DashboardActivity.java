@@ -12,7 +12,7 @@ public final class DashboardActivity {
             throw new AssertionError(java.util.Arrays.toString(parsed));
         String[] plain = activity.parseAiResponseNative(" plain text ");
         if (!plain[0].equals("plain text") || !plain[1].isEmpty()) throw new AssertionError();
-        if (!activity.getApiEndpoint().equals("https://generativelanguage.googleapis.com/v1beta/models/"))
+        if (!activity.getApiEndpoint().equals("https://openrouter.ai/api/v1/chat/completions"))
             throw new AssertionError();
         System.out.println("rebuilt host JNI parser String[2] and endpoint checks passed");
     }

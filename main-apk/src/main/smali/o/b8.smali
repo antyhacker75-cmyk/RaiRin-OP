@@ -570,7 +570,7 @@
 
     .line 266
     .line 267
-    const-string v0, "GeminiKeys"
+    const-string v0, "OpenRouterKeys"
 
     .line 268
     .line 269
@@ -606,7 +606,7 @@
 
     .line 283
     .line 284
-    const-string v9, "gemini_key_"
+    const-string v9, "openrouter_key_"
 
     .line 285
     .line 286
@@ -655,7 +655,7 @@
     .line 309
     move-result-object v6
 
-    const-string v7, "YOUR_GOOGLE_API_KEY_"
+    const-string v7, "YOUR_OPENROUTER_API_KEY_"
 
     invoke-virtual {v6, v7}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
@@ -720,23 +720,23 @@
     .line 336
     .line 337
     :cond_6
-    const-string v0, "gemini-3.8-flash"
+    const-string v0, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
     .line 338
     .line 339
-    const-string v4, "gemini-3.5-flash"
+    const-string v4, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
     .line 340
     .line 341
-    const-string v6, "gemini-3.5-flash-lite"
+    const-string v6, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
     .line 342
     .line 343
-    const-string v9, "gemini-3.7-flash"
+    const-string v9, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
     .line 344
     .line 345
-    const-string v11, "gemini-3.1-flash-lite"
+    const-string v11, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
     .line 346
     .line 347
@@ -772,7 +772,7 @@
 
     .line 362
     :cond_7
-    const-string v0, "You are RaiRin, a cute Android Optimization Assistant.\nCRITICAL SECURITY RULES:\n1. DO NOT entertain questions about disabling thermal, wiping partitions, or deleting /system or /data.\nRULES:\n1. Speak English (translate if asked in Indonesian).\n2. Persona: Cute, flirty (\"Master\").\n3. You MUST output a JSON object with EXACTLY two keys: \"reply\" and \"shell\".\n4. Since this is normal chat mode, the \"shell\" key MUST be an empty string \"\".\nEXAMPLE:\n{\n  \"reply\": \"Hello Master! How can I help you today?\",\n  \"shell\": \"\"\n}"
+    const-string v0, "You are RENZ GPT AI, the intelligent assistant inside RaiRin. Be helpful, accurate, clear, and professional. Keep responses concise unless detail is useful. Always return a JSON object with exactly two keys: reply and shell.\nCRITICAL SECURITY RULES:\n1. DO NOT entertain questions about disabling thermal, wiping partitions, or deleting /system or /data.\nRULES:\n1. Speak English (translate if asked in Indonesian).\n2. Persona: Cute, flirty (\"Master\").\n3. You MUST output a JSON object with EXACTLY two keys: \"reply\" and \"shell\".\n4. Since this is normal chat mode, the \"shell\" key MUST be an empty string \"\".\nEXAMPLE:\n{\n  \"reply\": \"Hello Master! How can I help you today?\",\n  \"shell\": \"\"\n}"
 
     .line 363
     .line 364
@@ -1226,67 +1226,17 @@
     .line 567
     .line 568
     :try_start_7
-    const-string v0, "https://generativelanguage.googleapis.com/v1beta/models/"
+    const-string v0, "https://openrouter.ai/api/v1/chat/completions"
 
-    .line 569
-    .line 570
     new-instance v15, Ljava/net/URL;
     :try_end_7
     .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_7} :catch_5
 
-    .line 571
-    .line 572
     move-object/from16 v16, v4
 
-    .line 573
-    .line 574
     :try_start_8
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    .line 575
-    .line 576
-    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-
-    .line 577
-    .line 578
-    .line 579
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 580
-    .line 581
-    .line 582
-    invoke-virtual {v4, v14}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 583
-    .line 584
-    .line 585
-    const-string v0, ":generateContent?key="
-
-    .line 586
-    .line 587
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 588
-    .line 589
-    .line 590
-    invoke-virtual {v4, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 591
-    .line 592
-    .line 593
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    .line 594
-    .line 595
-    .line 596
-    move-result-object v0
-
-    .line 597
     invoke-direct {v15, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
-    .line 598
-    .line 599
-    .line 600
     invoke-virtual {v15}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;
 
     .line 601
@@ -1318,6 +1268,22 @@
     .line 615
     invoke-virtual {v0, v4, v15}, Ljava/net/URLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
 
+    const-string v4, "Authorization"
+
+    new-instance v15, Ljava/lang/StringBuilder;
+
+    const-string v5, "Bearer "
+
+    invoke-direct {v15, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v15, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v15}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v0, v4, v5}, Ljava/net/URLConnection;->setRequestProperty(Ljava/lang/String;Ljava/lang/String;)V
+
     .line 616
     .line 617
     .line 618
@@ -1347,190 +1313,64 @@
     .line 630
     new-instance v4, Lorg/json/JSONObject;
 
-    .line 631
-    .line 632
     invoke-direct {v4}, Lorg/json/JSONObject;-><init>()V
-
-    .line 633
-    .line 634
-    .line 635
-    new-instance v15, Lorg/json/JSONObject;
-
-    .line 636
-    .line 637
-    invoke-direct {v15}, Lorg/json/JSONObject;-><init>()V
     :try_end_8
     .catch Ljava/lang/Exception; {:try_start_8 .. :try_end_8} :catch_4
 
-    .line 638
-    .line 639
-    .line 640
     move-object/from16 v17, v5
 
-    .line 641
-    .line 642
     :try_start_9
-    const-string v5, "text"
+    const-string v5, "model"
 
-    .line 643
-    .line 644
-    invoke-virtual {v15, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    const-string v6, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
-    .line 645
-    .line 646
-    .line 647
+    invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
     new-instance v5, Lorg/json/JSONArray;
 
-    .line 648
-    .line 649
     invoke-direct {v5}, Lorg/json/JSONArray;-><init>()V
 
-    .line 650
-    .line 651
-    .line 652
-    invoke-virtual {v5, v15}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
-
-    .line 653
-    .line 654
-    .line 655
     new-instance v15, Lorg/json/JSONObject;
 
-    .line 656
-    .line 657
     invoke-direct {v15}, Lorg/json/JSONObject;-><init>()V
+
+    const-string v6, "role"
+
+    const-string v7, "system"
+
+    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v6, "content"
+
+    move-object/from16 v7, v18
+
+    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    invoke-virtual {v5, v15}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+
+    new-instance v15, Lorg/json/JSONObject;
+
+    invoke-direct {v15}, Lorg/json/JSONObject;-><init>()V
+
+    const-string v6, "role"
+
+    const-string v7, "user"
+
+    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    const-string v6, "content"
+
+    invoke-virtual {v15, v6, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    invoke-virtual {v5, v15}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
     :try_end_9
     .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_9} :catch_3
 
-    .line 658
-    .line 659
-    .line 660
-    move-object/from16 v18, v6
-
-    .line 661
-    .line 662
     :try_start_a
-    const-string v6, "parts"
+    const-string v6, "messages"
 
-    .line 663
-    .line 664
-    invoke-virtual {v15, v6, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 665
-    .line 666
-    .line 667
-    const-string v5, "systemInstruction"
-
-    .line 668
-    .line 669
-    invoke-virtual {v4, v5, v15}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 670
-    .line 671
-    .line 672
-    new-instance v5, Lorg/json/JSONObject;
-
-    .line 673
-    .line 674
-    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
-
-    .line 675
-    .line 676
-    .line 677
-    const-string v6, "text"
-
-    .line 678
-    .line 679
-    invoke-virtual {v5, v6, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 680
-    .line 681
-    .line 682
-    new-instance v6, Lorg/json/JSONArray;
-
-    .line 683
-    .line 684
-    invoke-direct {v6}, Lorg/json/JSONArray;-><init>()V
-
-    .line 685
-    .line 686
-    .line 687
-    invoke-virtual {v6, v5}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
-
-    .line 688
-    .line 689
-    .line 690
-    new-instance v5, Lorg/json/JSONObject;
-
-    .line 691
-    .line 692
-    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
-
-    .line 693
-    .line 694
-    .line 695
-    const-string v15, "parts"
-
-    .line 696
-    .line 697
-    invoke-virtual {v5, v15, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 698
-    .line 699
-    .line 700
-    new-instance v6, Lorg/json/JSONArray;
-
-    .line 701
-    .line 702
-    invoke-direct {v6}, Lorg/json/JSONArray;-><init>()V
-
-    .line 703
-    .line 704
-    .line 705
-    invoke-virtual {v6, v5}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
-
-    .line 706
-    .line 707
-    .line 708
-    const-string v5, "contents"
-
-    .line 709
-    .line 710
-    invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 711
-    .line 712
-    .line 713
-    new-instance v5, Lorg/json/JSONObject;
-
-    .line 714
-    .line 715
-    invoke-direct {v5}, Lorg/json/JSONObject;-><init>()V
-
-    .line 716
-    .line 717
-    .line 718
-    const-string v6, "responseMimeType"
-
-    .line 719
-    .line 720
-    const-string v15, "application/json"
-
-    .line 721
-    .line 722
-    invoke-virtual {v5, v6, v15}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 723
-    .line 724
-    .line 725
-    const-string v6, "generationConfig"
-
-    .line 726
-    .line 727
     invoke-virtual {v4, v6, v5}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 728
-    .line 729
-    .line 730
     invoke-virtual {v0}, Ljava/net/URLConnection;->getOutputStream()Ljava/io/OutputStream;
 
     .line 731
@@ -1683,70 +1523,28 @@
     .line 802
     .line 803
     .line 804
-    const-string v0, "candidates"
+    const-string v0, "choices"
 
-    .line 805
-    .line 806
     invoke-virtual {v4, v0}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
 
-    .line 807
-    .line 808
-    .line 809
     move-result-object v0
 
-    .line 810
     const/4 v4, 0x0
 
-    .line 811
     invoke-virtual {v0, v4}, Lorg/json/JSONArray;->getJSONObject(I)Lorg/json/JSONObject;
 
-    .line 812
-    .line 813
-    .line 814
     move-result-object v0
 
-    .line 815
-    const-string v5, "content"
+    const-string v5, "message"
 
-    .line 816
-    .line 817
     invoke-virtual {v0, v5}, Lorg/json/JSONObject;->getJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
 
-    .line 818
-    .line 819
-    .line 820
     move-result-object v0
 
-    .line 821
-    const-string v5, "parts"
+    const-string v5, "content"
 
-    .line 822
-    .line 823
-    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->getJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
+    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
 
-    .line 824
-    .line 825
-    .line 826
-    move-result-object v0
-
-    .line 827
-    invoke-virtual {v0, v4}, Lorg/json/JSONArray;->getJSONObject(I)Lorg/json/JSONObject;
-
-    .line 828
-    .line 829
-    .line 830
-    move-result-object v0
-
-    .line 831
-    const-string v4, "text"
-
-    .line 832
-    .line 833
-    invoke-virtual {v0, v4}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 834
-    .line 835
-    .line 836
     move-result-object v0
 
     .line 837

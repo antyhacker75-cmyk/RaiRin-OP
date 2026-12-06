@@ -2530,7 +2530,7 @@
     .line 1295
     .line 1296
     .line 1297
-    const-string v7, "Setup Gemini API Keys"
+    const-string v7, "Setup OpenRouter API Key"
 
     .line 1298
     .line 1299
@@ -2826,7 +2826,7 @@
     .line 1453
     .line 1454
     .line 1455
-    const-string v8, "GeminiKeys"
+    const-string v8, "OpenRouterKeys"
 
     .line 1456
     .line 1457
@@ -2972,7 +2972,7 @@
 
     .line 1529
     .line 1530
-    const-string v7, "gemini_key_"
+    const-string v7, "openrouter_key_"
 
     .line 1531
     .line 1532

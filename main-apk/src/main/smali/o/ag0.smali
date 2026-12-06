@@ -38,7 +38,7 @@
     move-result-object v0
 
     new-instance v1, Ljava/lang/StringBuilder;
-    const-string v2, "gemini_key_"
+    const-string v2, "openrouter_key_"
     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
     iget v2, p0, Lo/ag0;->c:I

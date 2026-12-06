@@ -217,7 +217,7 @@ public class DashboardActivity extends g3 {
         this.c = 0.0f;
         o.ng ng2 = new o.ng(this, 2);
         this.b = ng2;
-        String[] strings = new String[] {"YOUR_GOOGLE_API_KEY_1", "YOUR_GOOGLE_API_KEY_2", "YOUR_GOOGLE_API_KEY_3", "YOUR_GOOGLE_API_KEY_4", "YOUR_GOOGLE_API_KEY_5"};
+        String[] strings = new String[] {"YOUR_OPENROUTER_API_KEY_1", "YOUR_OPENROUTER_API_KEY_2", "YOUR_OPENROUTER_API_KEY_3", "YOUR_OPENROUTER_API_KEY_4", "YOUR_OPENROUTER_API_KEY_5"};
         this.a = strings;
         o.v1 v18 = new o.v1();
         o.sq sq = new o.sq(this);

@@ -45,7 +45,7 @@ Java_com_rairin_booster_DashboardActivity_executeShellNative(JNIEnv* env, jobjec
 
 JNIEXPORT jstring JNICALL
 Java_com_rairin_booster_DashboardActivity_getApiEndpoint(JNIEnv* env, jobject) {
-    return env->NewStringUTF("https://generativelanguage.googleapis.com/v1beta/models/");
+    return env->NewStringUTF("https://openrouter.ai/api/v1/chat/completions");
 }
 
 JNIEXPORT jobjectArray JNICALL

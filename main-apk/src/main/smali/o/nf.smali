@@ -119,7 +119,7 @@
 
     .line 36
     .line 37
-    const-string v5, "gemini_key_"
+    const-string v5, "openrouter_key_"
 
     .line 38
     .line 39
@@ -190,7 +190,7 @@
     .line 71
     .line 72
     .line 73
-    const-string p1, "Gemini Keys Saved!"
+    const-string p1, "OpenRouter API Key Saved!"
 
     .line 74
     .line 75

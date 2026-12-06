@@ -149,9 +149,11 @@ public final class AskRenzMemory {
 
             SharedPreferences.Editor edit = p.edit();
             edit.putString(HISTORY, history.toString());
-            if (response != null) {
+            if (response != null && response.has("memory")) {
                 String memory = sanitizeReply(response.optString("memory", "")).trim();
-                if (!memory.isEmpty()) {
+                if ("null".equalsIgnoreCase(memory) || memory.isEmpty()) {
+                    edit.remove(SUMMARY);
+                } else {
                     if (memory.length() > MAX_SUMMARY_CHARS) memory = memory.substring(0, MAX_SUMMARY_CHARS);
                     edit.putString(SUMMARY, memory);
                 }

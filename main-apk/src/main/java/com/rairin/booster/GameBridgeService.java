@@ -379,7 +379,7 @@ public final class GameBridgeService extends Service {
 
         // Accessibility events are preferred, but never make them the only
         // monitoring path. If Android disconnects the service, resume polling.
-        boolean accessibilityConnected = OverMeeAccessibilityService.a != null;
+        boolean accessibilityConnected = isAccessibilityDetectionEnabled();
         if (accessibilityMode && accessibilityConnected) return;
         if (accessibilityMode && !accessibilityConnected) {
             accessibilityMode = false;

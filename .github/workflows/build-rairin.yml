@@ -32,7 +32,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@naruto_senki_modern"
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
           BUILD_COMMIT: ${{ github.sha }}
           BUILD_MESSAGE: ${{ github.event.head_commit.message || 'Manual workflow build' }}
         shell: bash
@@ -56,16 +55,9 @@ jobs:
               ),
               "disable_web_page_preview": True
           }
-          topic = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
-          if topic:
-              payload["message_thread_id"] = int(topic)
           print(json.dumps(payload))
           PY
 
-          if [ -n "${TELEGRAM_TOPIC_ID:-}" ] && ! [[ "$TELEGRAM_TOPIC_ID" =~ ^[0-9]+$ ]]; then
-            echo "Telegram notification skipped: TELEGRAM_TOPIC_ID must be a numeric forum topic ID (or empty)."
-            exit 0
-          fi
 
           HTTP_CODE="$(curl --silent --show-error \
             --connect-timeout 10 --max-time 20 --retry 1 \
@@ -356,7 +348,6 @@ jobs:
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: "@naruto_senki_modern"
-          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ID }}
           BUILD_BRANCH: ${{ github.ref_name }}
           WEBSITE_URL: "https://my-angge.x10.mx/"
           GITHUB_RUN_ID: ${{ github.run_id }}
@@ -393,7 +384,6 @@ jobs:
           api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
           bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-          topic_id = os.environ.get("TELEGRAM_TOPIC_ID", "").strip()
 
           if not all((api_id, api_hash, bot_token, chat_id)):
               raise SystemExit("Telegram upload skipped: required Telegram secrets/settings are missing.")
@@ -466,8 +456,6 @@ jobs:
                           "force_document": True,
                           "progress_callback": progress,
                       }
-                      if topic_id:
-                          kwargs["reply_to"] = int(topic_id)
                       print(f"Sending {index}/{len(files)}: {name} ({size_mb:.2f} MiB)", flush=True)
                       upload_timeout = max(1800, min(10800, int(os.path.getsize(upload_path) / (1024 * 1024) * 90)))
                       try:

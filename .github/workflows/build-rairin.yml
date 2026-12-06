@@ -47,10 +47,10 @@ jobs:
           payload = {
               "chat_id": os.environ.get("TELEGRAM_CHAT_ID", "@naruto_senki_modern"),
               "text": (
-                  "A new commit has been received by Astro Renz.\\n\\n"
-                  "What has changed:\\n" +
+                  "A new commit has been received by Astro Renz.\n\n"
+                  "What has changed:\n" +
                   os.environ.get("BUILD_MESSAGE", "Manual workflow build").splitlines()[0] +
-                  "\\n\\nRaiRin is building now. APKs and module files will be sent when the build succeeds.\\n\\n#" +
+                  "\n\nRaiRin is building now. APKs and module files will be sent when the build succeeds.\n\n#" +
                   os.environ.get("BUILD_COMMIT", "")[:7]
               ),
               "disable_web_page_preview": True

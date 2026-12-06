@@ -163,17 +163,20 @@ public final class GameBridgeService extends Service {
         // returned early and skipped this initialization entirely.
         RaiRinShizukuManager.get().init(this, null);
         accessibilityMode = isAccessibilityDetectionEnabled();
+        rootMonitorRequested = true;
 
-        if (!accessibilityMode) {
-            rootMonitorRequested = true;
-            if (!started) {
-                started = true;
-                worker.scheduleWithFixedDelay(new Runnable() {
-                    @Override public void run() { tick(); }
-                }, 0, 2, TimeUnit.SECONDS);
-            }
-        } else {
-            report("Accessibility monitor online");
+        // Keep a periodic watchdog alive even when Accessibility is enabled.
+        // It stays idle while the AccessibilityService is actually connected,
+        // and falls back to the authorized root/Shizuku monitor if that service
+        // is disconnected or killed by the system.
+        if (!started) {
+            started = true;
+            worker.scheduleWithFixedDelay(new Runnable() {
+                @Override public void run() { tick(); }
+            }, 0, 2, TimeUnit.SECONDS);
+        }
+        if (accessibilityMode) {
+            report("Accessibility monitor online; watchdog ready");
         }
 
         if (intent != null && ACCESSIBILITY_GAME.equals(intent.getAction())) {
@@ -372,7 +375,17 @@ public final class GameBridgeService extends Service {
     }
 
     private void tick() {
-        if (closing || accessibilityMode || SystemClock.elapsedRealtime() < retryAt) return;
+        if (closing || SystemClock.elapsedRealtime() < retryAt) return;
+
+        // Accessibility events are preferred, but never make them the only
+        // monitoring path. If Android disconnects the service, resume polling.
+        boolean accessibilityConnected = OverMeeAccessibilityService.a != null;
+        if (accessibilityMode && accessibilityConnected) return;
+        if (accessibilityMode && !accessibilityConnected) {
+            accessibilityMode = false;
+            report("Accessibility disconnected; monitor fallback active");
+        }
+
         RaiRinShizukuManager shizuku = RaiRinShizukuManager.get();
         RaiRinShizukuManager.State shizukuState = shizuku.getState();
         if (shizukuState == RaiRinShizukuManager.State.BOUND) {

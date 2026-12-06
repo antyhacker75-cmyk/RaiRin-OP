@@ -33,6 +33,22 @@ public final class AskRenzMemory {
                "clear conversation".equals(value);
     }
 
+    public static String sanitizeReply(String reply) {
+        if (reply == null) return "";
+        String value = reply;
+        value = value.replaceAll("(?i)Ask\\\\s+RaiRin", "Ask Renz");
+        value = value.replaceAll("(?i)RaiRin\\\\s+AI\\\\b", "Ask Renz");
+        value = value.replaceAll("(?i)RaiRin\\\\s+assistant\\\\b", "Ask Renz");
+        value = value.replaceAll("(?i)I am RaiRin\\\\b", "I am Ask Renz");
+        value = value.replaceAll("(?i)I'm RaiRin\\\\b", "I'm Ask Renz");
+        value = value.replaceAll("(?i)RaiRin is thinking", "Ask Renz is thinking");
+        // Replace plain legacy identity mentions, but preserve exact module paths/names such as RaiRin-AI.
+        value = value.replaceAll("(?i)(?<![A-Za-z0-9_./-])RaiRin(?![-A-Za-z0-9_])", "Ask Renz");
+        value = value.replaceAll("(?i)Gemini\\\\s+API\\\\s+Keys", "OpenRouter API Keys");
+        value = value.replaceAll("(?i)Gemini\\\\s+API\\\\b", "OpenRouter API");
+        return value;
+    }
+
     private static void clearInternal(SharedPreferences p) {
         p.edit().remove(HISTORY).remove(SUMMARY).commit();
     }
@@ -134,7 +150,7 @@ public final class AskRenzMemory {
             SharedPreferences.Editor edit = p.edit();
             edit.putString(HISTORY, history.toString());
             if (response != null) {
-                String memory = response.optString("memory", "").trim();
+                String memory = sanitizeReply(response.optString("memory", "")).trim();
                 if (!memory.isEmpty()) {
                     if (memory.length() > MAX_SUMMARY_CHARS) memory = memory.substring(0, MAX_SUMMARY_CHARS);
                     edit.putString(SUMMARY, memory);

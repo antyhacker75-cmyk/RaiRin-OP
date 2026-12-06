@@ -36,16 +36,16 @@ public final class AskRenzMemory {
     public static String sanitizeReply(String reply) {
         if (reply == null) return "";
         String value = reply;
-        value = value.replaceAll("(?i)Ask\\\\s+RaiRin", "Ask Renz");
-        value = value.replaceAll("(?i)RaiRin\\\\s+AI\\\\b", "Ask Renz");
-        value = value.replaceAll("(?i)RaiRin\\\\s+assistant\\\\b", "Ask Renz");
+        value = value.replaceAll("(?i)Ask\\\s+RaiRin", "Ask Renz");
+        value = value.replaceAll("(?i)RaiRin\\\s+AI\\\\b", "Ask Renz");
+        value = value.replaceAll("(?i)RaiRin\\\s+assistant\\\\b", "Ask Renz");
         value = value.replaceAll("(?i)I am RaiRin\\\\b", "I am Ask Renz");
         value = value.replaceAll("(?i)I'm RaiRin\\\\b", "I'm Ask Renz");
         value = value.replaceAll("(?i)RaiRin is thinking", "Ask Renz is thinking");
         // Replace plain legacy identity mentions, but preserve exact module paths/names such as RaiRin-AI.
         value = value.replaceAll("(?i)(?<![A-Za-z0-9_./-])RaiRin(?![-A-Za-z0-9_])", "Ask Renz");
-        value = value.replaceAll("(?i)Gemini\\\\s+API\\\\s+Keys", "OpenRouter API Keys");
-        value = value.replaceAll("(?i)Gemini\\\\s+API\\\\b", "OpenRouter API");
+        value = value.replaceAll("(?i)Gemini\\\s+API\\\s+Keys", "OpenRouter API Keys");
+        value = value.replaceAll("(?i)Gemini\\\s+API\\\\b", "OpenRouter API");
         return value;
     }
 

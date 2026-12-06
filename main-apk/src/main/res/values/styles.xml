@@ -6293,4 +6293,5 @@
     <style name="APKTOOL_RENAMED_0x7f110461" parent="@android:style/Widget">
         <item name="APKTOOL_RENAMED_0x7f0303f7">#000000</item>
     </style>
+    <style name="ASBoostSplashTheme" parent="@style/APKTOOL_RENAMED_0x7f11027a" />
 </resources>

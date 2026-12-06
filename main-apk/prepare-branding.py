@@ -10,6 +10,9 @@ ROOT = Path(__file__).resolve().parent / "src/main"
 SOURCE_URL = "https://raw.githubusercontent.com/antyhacker75-cmyk/ASTROSTAR-BOOST-AI/main/1796540731962.jpg"
 ICON_NAME = "APKTOOL_RENAMED_0x7f0d0000.png"
 ROUND_ICON_NAME = "APKTOOL_RENAMED_0x7f0d0001.png"
+# Debian/Ubuntu runners may ship Pillow 8, which exposes Image.LANCZOS
+# instead of the newer LANCZOS enum.
+LANCZOS = getattr(getattr(Image, "Resampling", Image), "LANCZOS")
 
 request = Request(SOURCE_URL, headers={"User-Agent": "AS-BOOSTAI-Android-Build"})
 with urlopen(request, timeout=45) as response:
@@ -25,7 +28,7 @@ with Image.open(BytesIO(source_bytes)) as original:
 # Replace the in-app drawable referenced by resource 0x7f0700d4.
 drawable_dir = ROOT / "res/drawable"
 drawable_dir.mkdir(parents=True, exist_ok=True)
-webp = ImageOps.fit(artwork, (512, 512), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+webp = ImageOps.fit(artwork, (512, 512), method=LANCZOS, centering=(0.5, 0.5))
 webp.save(drawable_dir / "APKTOOL_RENAMED_0x7f0700d4.webp", "WEBP", quality=95, method=6)
 
 # Keep both launcher and roundLauncher resources identical across all densities.
@@ -38,7 +41,7 @@ for density, size in {
 }.items():
     target = ROOT / "res" / density
     target.mkdir(parents=True, exist_ok=True)
-    icon = ImageOps.fit(artwork, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    icon = ImageOps.fit(artwork, (size, size), method=LANCZOS, centering=(0.5, 0.5))
     icon.save(target / ICON_NAME, "PNG", optimize=True)
     icon.save(target / ROUND_ICON_NAME, "PNG", optimize=True)
 

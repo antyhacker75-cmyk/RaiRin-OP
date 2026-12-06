@@ -33,7 +33,7 @@ SHIZUKU_CP="$OUT/shizuku-deps/*"
   "$APP/src/main/java/com/rairin/booster/RaiRinShizukuPrompt.java" \
   "$APP/src/main/java/com/rairin/booster/RaiRinShizukuService.java" \
   "$APP/src/main/java/com/rairin/booster/RaiRinGameListStore.java" \
-  "$APP/src/main/java/com/rairin/booster/RaiRinOverlayAutoStart.java"
+  "$APP/src/main/java/com/rairin/booster/RaiRinOverlayAutoStart.java" \\\n  "$APP/src/main/java/com/rairin/booster/AskRenzMemory.java"
 "$JAVA_DIR/bin/javac" -source 8 -target 8 -d "$OUT/checks" "$APP/src/main/java/com/rairin/booster/GameBridgeModel.java" "$APP/src/check/GameBridgeModelCheck.java"
 "$JAVA_DIR/bin/java" -cp "$OUT/checks" com.rairin.booster.GameBridgeModelCheck
 "$JAVA_DIR/bin/jar" cf "$OUT/bridge.jar" -C "$OUT/classes" .

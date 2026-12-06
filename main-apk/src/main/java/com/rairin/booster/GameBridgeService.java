@@ -67,6 +67,7 @@ public final class GameBridgeService extends Service {
     private volatile boolean accessibilityMode;
     private boolean rootMonitorRequested;
     private boolean accessibilityOwnsPanel;
+    private volatile String accessibilityPackage = "";
     private boolean shizukuOwnsPanel;
 
     private long retryAt;
@@ -239,27 +240,45 @@ public final class GameBridgeService extends Service {
             "if [ -z \"$f\" ]; then dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; fi; echo RR_END";
 
     /**
-     * Check the app-owned selection cache first, then the legacy module game list.
-     * The picker in older RaiRin builds writes directly to the module file, so
-     * accessibility detection must honor that list too.
+     * The picker in older builds writes selections directly to the module list.
+     * Check the app cache first and perform the legacy root lookup off the UI thread.
      */
-    private boolean isSelectedGame(String packageName) {
-        if (!GameBridgeModel.validPackage(packageName)) return false;
-        if (RaiRinGameListStore.contains(this, packageName)) return true;
-        try {
-            String output = root("if [ -r '" + BASE + "/cortex/thunderclash/gamelist.txt' ] " +
-                    "&& grep -Fqx -- '" + packageName + "' '" +
-                    BASE + "/cortex/thunderclash/gamelist.txt'; then echo RR_SELECTED; fi");
-            return output.contains("RR_SELECTED");
-        } catch (Exception e) {
-            Log.d(TAG, "Legacy game-list lookup unavailable", e);
-            return false;
-        }
-    }
-
     private void handleAccessibilityPackage(String packageName) {
         accessibilityMode = true;
-        boolean selected = isSelectedGame(packageName);
+        final String requested = GameBridgeModel.validPackage(packageName) ? packageName : "";
+        accessibilityPackage = requested;
+        if (requested.isEmpty()) {
+            applyAccessibilityPackage(requested, false);
+            return;
+        }
+        if (RaiRinGameListStore.contains(this, requested)) {
+            applyAccessibilityPackage(requested, true);
+            return;
+        }
+        worker.execute(new Runnable() {
+            @Override public void run() {
+                boolean selected = false;
+                try {
+                    String output = root("if [ -r '" + BASE + "/cortex/thunderclash/gamelist.txt' ] " +
+                            "&& grep -Fqx -- '" + requested + "' '" +
+                            BASE + "/cortex/thunderclash/gamelist.txt'; then echo RR_SELECTED; fi");
+                    selected = output.contains("RR_SELECTED");
+                } catch (Exception e) {
+                    Log.d(TAG, "Legacy game-list lookup unavailable", e);
+                }
+                final boolean found = selected;
+                main.post(new Runnable() {
+                    @Override public void run() {
+                        if (requested.equals(accessibilityPackage)) {
+                            applyAccessibilityPackage(requested, found);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void applyAccessibilityPackage(String packageName, boolean selected) {
         if (selected && Settings.canDrawOverlays(this)) {
             if (!accessibilityOwnsPanel) {
                 try {
@@ -282,9 +301,6 @@ public final class GameBridgeService extends Service {
             accessibilityMode = false;
             report(selected ? "Allow display over other apps" : "online");
         } else {
-            // Keep the accessibility-backed foreground monitor alive while the user
-            // temporarily leaves a selected game. The next foreground event can then
-            // show the FPS handle again without requiring a manual RaiRin launch.
             report(selected ? "Allow display over other apps" : "Waiting for selected games");
         }
     }

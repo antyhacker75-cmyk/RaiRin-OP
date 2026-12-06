@@ -7,7 +7,7 @@ from io import BytesIO
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent / "src/main"
-SOURCE_URL = "https://raw.githubusercontent.com/antyhacker75-cmyk/ASTROSTAR-BOOST-AI/main/1796540731962.jpg"
+SOURCE_URL = "https://raw.githubusercontent.com/antyhacker75-cmyk/ASTROSTAR-BOOST-AI/main/APKTOOL_RENAMED_0x7f0700d4.webp"
 ICON_NAME = "APKTOOL_RENAMED_0x7f0d0000.png"
 ROUND_ICON_NAME = "APKTOOL_RENAMED_0x7f0d0001.png"
 # Debian/Ubuntu runners may ship Pillow 8, which exposes Image.LANCZOS
@@ -25,11 +25,11 @@ with Image.open(BytesIO(source_bytes)) as original:
     original.load()
     artwork = original.convert("RGB")
 
-# Replace the in-app drawable referenced by resource 0x7f0700d4.
+# Install the exact supplied WebP in res/drawable for the app splash and
+# Android 12+ system splash. Do not regenerate, crop, or substitute it.
 drawable_dir = ROOT / "res/drawable"
 drawable_dir.mkdir(parents=True, exist_ok=True)
-webp = ImageOps.fit(artwork, (512, 512), method=LANCZOS, centering=(0.5, 0.5))
-webp.save(drawable_dir / "APKTOOL_RENAMED_0x7f0700d4.webp", "WEBP", quality=95, method=6)
+(drawable_dir / "APKTOOL_RENAMED_0x7f0700d4.webp").write_bytes(source_bytes)
 
 # Keep both launcher and roundLauncher resources identical across all densities.
 for density, size in {

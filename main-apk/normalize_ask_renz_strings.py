@@ -11,6 +11,7 @@ rules = [
     (r"Gemini\s+API", "OpenRouter API"),
     (r"Ask\s+RaiRin", "Ask Renz"),
     (r"ASK\s+RAIRIN", "ASK RENZ"),
+    (r"(?:Ask\s+)?RaiRin\s+is\s+thinking", "Renz is thinking"),
     (r"(?:Ask\s+)?Renz\s+is\s+thinking", "Renz is thinking"),
 ]
 for path in root.rglob("*"):

@@ -2748,6 +2748,10 @@ public class BoosterService extends Service {
                 if (intent.getBooleanExtra("foreground_start", false)) {
                     this.D(false);
                 }
+                if ("com.rairin.booster.action.SHOW_FPS_HANDLE".equals(intent.getAction())) {
+                    this.L();
+                    return 1;
+                }
                 if (intent == null) {
                     if (intent != null) {
                         String action = intent.getAction();

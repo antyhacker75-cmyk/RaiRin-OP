@@ -41,7 +41,8 @@ public final class AskRenzMemory {
         value = value.replaceAll("(?i)RaiRin\\s+assistant\\b", "Ask Renz");
         value = value.replaceAll("(?i)I am RaiRin\\b", "I am Ask Renz");
         value = value.replaceAll("(?i)I'm RaiRin\\b", "I'm Ask Renz");
-        value = value.replaceAll("(?i)RaiRin is thinking", "Ask Renz is thinking");
+        value = value.replaceAll("(?i)RaiRin is thinking", "Renz is thinking");
+        value = value.replaceAll("(?i)Ask\\s+Renz\\s+is\\s+thinking", "Renz is thinking");
         // Preserve exact module paths/names such as RaiRin-AI.
         value = value.replaceAll("(?i)(?<![A-Za-z0-9_./-])RaiRin(?![-A-Za-z0-9_])", "Ask Renz");
         value = value.replaceAll("(?i)Gemini\\s+API\\s+Keys", "OpenRouter API Keys");

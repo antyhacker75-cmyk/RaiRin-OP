@@ -21,7 +21,7 @@
     <permission android:name="com.rairin.booster.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature"/>
     <uses-permission android:name="com.rairin.booster.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
     <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/APKTOOL_RENAMED_0x7f130001" android:fullBackupContent="@xml/APKTOOL_RENAMED_0x7f130000" android:icon="@mipmap/APKTOOL_RENAMED_0x7f0d0000" android:label="AS-BOOSTAI" android:name="com.rairin.booster.RaiRinApplication" android:roundIcon="@mipmap/APKTOOL_RENAMED_0x7f0d0001" android:supportsRtl="true" android:theme="@style/APKTOOL_RENAMED_0x7f11027a" android:usesCleartextTraffic="true">
-        <activity android:exported="true" android:name="com.rairin.booster.SplashActivity" android:screenOrientation="sensorLandscape" android:theme="@style/APKTOOL_RENAMED_0x7f11027a">
+        <activity android:exported="true" android:name="com.rairin.booster.SplashActivity" android:screenOrientation="sensorLandscape" android:theme="@style/ASBoostSplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

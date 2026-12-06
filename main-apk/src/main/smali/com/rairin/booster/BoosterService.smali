@@ -13870,6 +13870,26 @@
     :goto_0
     if-eqz p1, :cond_3
 
+    const-string p3, "com.rairin.booster.action.SHOW_FPS_HANDLE"
+
+    invoke-virtual {p1}, Landroid/content/Intent;->getAction()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result p3
+
+    if-eqz p3, :cond_3
+
+    const/4 p3, 0x1
+
+    iput-boolean p3, p0, Lcom/rairin/booster/BoosterService;->a:Z
+
+    invoke-virtual {p0}, Lcom/rairin/booster/BoosterService;->L()V
+
+    return p2
+
     .line 20
     .line 21
     const-string p3, "com.rairin.booster.action.START_RECORD"

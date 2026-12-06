@@ -1543,6 +1543,10 @@
     .line 849
     move-result-object v5
 
+    invoke-static {v5}, Lcom/rairin/booster/AskRenzMemory;->sanitizeReply(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
     invoke-static {v2, v3, v5, v4}, Lcom/rairin/booster/AskRenzMemory;->saveExchange(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
     :try_end_c
     .catch Ljava/lang/Exception; {:try_start_c .. :try_end_c} :catch_2

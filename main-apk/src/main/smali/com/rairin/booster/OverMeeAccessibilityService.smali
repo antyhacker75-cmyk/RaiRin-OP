@@ -330,6 +330,8 @@
     .line 1
     invoke-super {p0}, Landroid/accessibilityservice/AccessibilityService;->onServiceConnected()V
 
+    invoke-static {p0}, Lcom/rairin/booster/GameBridgeService;->start(Landroid/content/Context;)V
+
     .line 2
     .line 3
     .line 4

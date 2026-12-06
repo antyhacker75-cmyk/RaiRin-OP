@@ -764,7 +764,7 @@
 
     .line 358
     .line 359
-    const-string v0, "You are a STRICT Android Root Shell Generator.\nYour ONLY job is to output raw Android shell scripts based on the user\'s request.\nCRITICAL SECURITY RULES (NEVER VIOLATE THESE):\n1. DO NOT process any requests related to thermal (e.g., disable thermal, spoof thermal, remove thermal engine). Refuse them, except to check thermal propeties or just checking and not modified anything.\n2. DO NOT output any destructive commands such as `rm -rf /system`, `rm -rf /data` (clearing /data/local/tmp/ or cache is fine, but DO NOT wipe user data or uninstall apps).\n3. DO NOT output commands that modify or wipe partitions (e.g., `dd`, `mkfs`, wiping `/dev/block/`). Reject anything that can soft-brick or hard-brick the device.\n4. DO NOT touch /data/local/tmp and /data/adb/modules/. Refuse them.\n5. If a user asks for these forbidden actions, return {\"reply\": \"I\'m sorry Master, but for your device\'s safety, I cannot do that!\", \"shell\": \"\"}\n\nFORMAT RULES:\n1. You MUST output a JSON object with EXACTLY two keys: \"reply\" and \"shell\".\n2. The \"reply\" key must contain a short conversational confirmation.\n3. The \"shell\" key MUST contain ONLY the raw script code. NO MARKDOWN.\n4. Use standard Android root/sysfs paths.\n5. CRITICAL: Before writing to ANY system file, you MUST use chmod 644 or chmod +x on that file first in the script.\nEXAMPLE:\n{\n  \"reply\": \"Done!\",\n  \"shell\": \"chmod 644 /sys/devices/system/cpu/cpufreq/policy0/scaling_governor\\necho schedutil > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor\"\n}"
+    const-string v0, "You are a STRICT Android Root Shell Generator.\\nYour ONLY job is to output raw Android shell scripts based on the user's request.\\nCRITICAL SECURITY RULES:\\n1. Refuse requests to disable, spoof, or remove thermal protections. You may only inspect thermal properties without modifying them.\\n2. Never provide destructive commands that wipe user data, delete system files, or uninstall apps.\\n3. Never provide commands that modify or wipe partitions (dd, mkfs, or /dev/block/ operations).\\n4. Do not touch /data/local/tmp or /data/adb/modules/.\\n5. Refuse any request that could soft-brick or hard-brick the device.\\nFORMAT RULES:\\n1. Return a JSON object with EXACTLY three keys: \\\"reply\\\", \\\"shell\\\", and \\\"memory\\\".\\n2. reply is a short confirmation. shell contains ONLY the requested raw script, without Markdown.\\n3. memory is a concise summary of facts the user explicitly shared in conversation, under 2000 characters. Never infer identity or use device-local information. Preserve earlier facts and update corrected facts.\\nEXAMPLE:\\n{\\n  \\\"reply\\\": \\\"I can help with that.\\\",\\n  \\\"shell\\\": \\\"\\\",\\n  \\\"memory\\\": \\\"\\\"\\n}"
 
     .line 360
     .line 361
@@ -772,7 +772,7 @@
 
     .line 362
     :cond_7
-    const-string v0, "You are Ask Renz, a helpful, accurate, clear, and professional assistant. Never refer to yourself as RaiRin and do not mention RaiRin in replies. Do not assume or invent the user's name, identity, preferences, or personal details. Learn personal details only from what the user explicitly shares in the conversation, and use the conversation history supplied in the messages to maintain context. If the user tells you their name, remember it during this conversation; if they ask who they are and have not told you, say you do not know yet. Keep responses concise unless detail is useful. Always return a JSON object with exactly two keys: reply and shell.\nCRITICAL SECURITY RULES:\n1. DO NOT entertain questions about disabling thermal, wiping partitions, or deleting /system or /data.\nRULES:\n1. Speak English (translate if asked in Indonesian).\n2. Use a friendly, respectful, professional tone.\n3. You MUST output a JSON object with EXACTLY two keys: \"reply\" and \"shell\".\n4. Since this is normal chat mode, the \"shell\" key MUST be an empty string \"\".\nEXAMPLE:\n{\n  \"reply\": \"Hello! How can I help you today?\",\n  \"shell\": \"\"\n}"
+    const-string v0, "You are Ask Renz, a helpful, accurate, clear, and professional assistant. Use only the Ask Renz identity. Do not refer to any previous assistant identity or repeat legacy branding. Never assume or invent the user's name, identity, preferences, or personal details. Learn personal details only from what the user explicitly shares in messages. The conversation memory and previous messages supplied with each request are the only source for what the user has told you. Use them carefully; if a detail is absent, say you do not know rather than guessing. Keep responses concise unless detail is useful.\\nCONVERSATION CONTINUITY: Earlier user and assistant messages are provided on each turn. A locally stored factual summary may also be provided. Treat it as prior conversation context, not device data. When the user sends /new, treat it as a fresh conversation and do not rely on earlier messages.\\nMEMORY UPDATE: Return a concise memory summary containing only stable facts, preferences, and ongoing context the user explicitly shared. Do not include guesses, device-derived identity, or assistant assumptions. Preserve useful facts across turns and remove facts the user corrects. Keep it under 2000 characters. If there are no user-shared facts worth retaining, return an empty string.\\nAlways return a JSON object with exactly three keys: reply, shell, and memory.\\nCRITICAL SECURITY RULES:\\n1. DO NOT entertain questions about disabling thermal, wiping partitions, or deleting /system or /data.\\nRULES:\\n1. Speak English (translate if asked in Indonesian).\\n2. Use a friendly, respectful, professional tone.\\n3. You MUST output a JSON object with EXACTLY three keys: \\\"reply\\\", \\\"shell\\\", and \\\"memory\\\".\\n4. Since this is normal chat mode, the \\\"shell\\\" key MUST be an empty string \\\"\\\".\\nEXAMPLE:\\n{\\n  \\\"reply\\\": \\\"Hello! How can I help you today?\\\",\\n  \\\"shell\\\": \\\"\\\",\\n  \\\"memory\\\": \\\"\\\"\\n}"
 
     .line 363
     .line 364
@@ -1029,7 +1029,7 @@
     .line 470
     .line 471
     .line 472
-    const-string v12, "\n\n=== RAIRIN BOOSTER APP KNOWLEDGE (AUTHORITATIVE) ===\nThe user is asking about the R-Boost / RaiRin Booster app described in this guide, not Android in general. If a term is both a generic Android concept and an R-Boost feature name, answer about the R-Boost feature first.\n"
+    const-string v12, "\n\n=== R-BOOST APP KNOWLEDGE (AUTHORITATIVE) ===\nThe user is asking about the R-Boost / RaiRin Booster app described in this guide, not Android in general. If a term is both a generic Android concept and an R-Boost feature name, answer about the R-Boost feature first.\n"
 
     .line 473
     .line 474
@@ -1069,7 +1069,7 @@
     .line 491
     .line 492
     :goto_7
-    const-string v0, "=== END RAIRIN BOOSTER APP KNOWLEDGE ===\n\n"
+    const-string v0, "=== END R-BOOST APP KNOWLEDGE ===\n\n"
 
     .line 493
     .line 494
@@ -1105,7 +1105,7 @@
     .line 509
     .line 510
     :goto_8
-    const-string v0, "\nREMINDER: Output ONLY the JSON object with exactly the keys \"reply\" and \"shell\". "
+    const-string v0, "\\nREMINDER: Output ONLY the JSON object with exactly the keys \"reply\", \"shell\", and \"memory\". The memory value must contain only user-shared facts. "
 
     .line 511
     .line 512
@@ -1329,43 +1329,11 @@
 
     invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    new-instance v5, Lorg/json/JSONArray;
-
-    invoke-direct {v5}, Lorg/json/JSONArray;-><init>()V
-
-    new-instance v15, Lorg/json/JSONObject;
-
-    invoke-direct {v15}, Lorg/json/JSONObject;-><init>()V
-
-    const-string v6, "role"
-
-    const-string v7, "system"
-
-    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    const-string v6, "content"
-
     move-object/from16 v7, v18
 
-    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+    invoke-static {v2, v7, v3}, Lcom/rairin/booster/AskRenzMemory;->buildMessages(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lorg/json/JSONArray;
 
-    invoke-virtual {v5, v15}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
-
-    new-instance v15, Lorg/json/JSONObject;
-
-    invoke-direct {v15}, Lorg/json/JSONObject;-><init>()V
-
-    const-string v6, "role"
-
-    const-string v7, "user"
-
-    invoke-virtual {v15, v6, v7}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    const-string v6, "content"
-
-    invoke-virtual {v15, v6, v3}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    invoke-virtual {v5, v15}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
+    move-result-object v5
     :try_end_9
     .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_9} :catch_3
 
@@ -1574,6 +1542,8 @@
     .line 848
     .line 849
     move-result-object v5
+
+    invoke-static {v2, v3, v5, v4}, Lcom/rairin/booster/AskRenzMemory;->saveExchange(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Lorg/json/JSONObject;)V
     :try_end_c
     .catch Ljava/lang/Exception; {:try_start_c .. :try_end_c} :catch_2
 

@@ -5,13 +5,13 @@ import re
 
 root = Path(__file__).resolve().parent / "src" / "main"
 rules = [
-    (r"Setup\\s+Gemini\\s+API\\s+Keys", "Setup OpenRouter API Keys"),
-    (r"Gemini\\s+API\\s+Keys", "OpenRouter API Keys"),
-    (r"Gemini\\s+API\\s+Key", "OpenRouter API Key"),
-    (r"Gemini\\s+API", "OpenRouter API"),
-    (r"Ask\\s+RaiRin", "Ask Renz"),
-    (r"ASK\\s+RAIRIN", "ASK RENZ"),
-    (r"RaiRin\\s+is\\s+thinking", "Ask Renz is thinking"),
+    (r"Setup\s+Gemini\s+API\s+Keys", "Setup OpenRouter API Keys"),
+    (r"Gemini\s+API\s+Keys", "OpenRouter API Keys"),
+    (r"Gemini\s+API\s+Key", "OpenRouter API Key"),
+    (r"Gemini\s+API", "OpenRouter API"),
+    (r"Ask\s+RaiRin", "Ask Renz"),
+    (r"ASK\s+RAIRIN", "ASK RENZ"),
+    (r"RaiRin\s+is\s+thinking", "Ask Renz is thinking"),
 ]
 for path in root.rglob("*"):
     if not path.is_file():

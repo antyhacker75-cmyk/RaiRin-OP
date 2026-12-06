@@ -238,10 +238,28 @@ public final class GameBridgeService extends Service {
             "printf '%s\\n' \"$f\"; " +
             "if [ -z \"$f\" ]; then dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; fi; echo RR_END";
 
+    /**
+     * Check the app-owned selection cache first, then the legacy module game list.
+     * The picker in older RaiRin builds writes directly to the module file, so
+     * accessibility detection must honor that list too.
+     */
+    private boolean isSelectedGame(String packageName) {
+        if (!GameBridgeModel.validPackage(packageName)) return false;
+        if (RaiRinGameListStore.contains(this, packageName)) return true;
+        try {
+            String output = root("if [ -r '" + BASE + "/cortex/thunderclash/gamelist.txt' ] " +
+                    "&& grep -Fqx -- '" + packageName + "' '" +
+                    BASE + "/cortex/thunderclash/gamelist.txt'; then echo RR_SELECTED; fi");
+            return output.contains("RR_SELECTED");
+        } catch (Exception e) {
+            Log.d(TAG, "Legacy game-list lookup unavailable", e);
+            return false;
+        }
+    }
+
     private void handleAccessibilityPackage(String packageName) {
         accessibilityMode = true;
-        boolean selected = GameBridgeModel.validPackage(packageName)
-                && RaiRinGameListStore.contains(this, packageName);
+        boolean selected = isSelectedGame(packageName);
         if (selected && Settings.canDrawOverlays(this)) {
             if (!accessibilityOwnsPanel) {
                 try {

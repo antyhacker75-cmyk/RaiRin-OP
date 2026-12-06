@@ -62,12 +62,38 @@ jobs:
           print(json.dumps(payload))
           PY
 
-          curl --fail --silent --show-error \
+          if [ -n "${TELEGRAM_TOPIC_ID:-}" ] && ! [[ "$TELEGRAM_TOPIC_ID" =~ ^[0-9]+$ ]]; then
+            echo "Telegram notification skipped: TELEGRAM_TOPIC_ID must be a numeric forum topic ID (or empty)."
+            exit 0
+          fi
+
+          HTTP_CODE="$(curl --silent --show-error \
             --connect-timeout 10 --max-time 20 --retry 1 \
             -H "Content-Type: application/json" \
             --data-binary "@$RUNNER_TEMP/telegram-notify.json" \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            || echo "Telegram notification failed or timed out; continuing with Android build."
+            --output "$RUNNER_TEMP/telegram-notify-response.json" \
+            --write-out '%{http_code}' \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage")" || {
+              echo "Telegram notification transport failed; continuing with Android build."
+              exit 0
+            }
+
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Telegram build-start notification sent to $TELEGRAM_CHAT_ID."
+          else
+            python3 - "$RUNNER_TEMP/telegram-notify-response.json" "$HTTP_CODE" <<'PY'
+          import json, sys
+          path, status = sys.argv[1], sys.argv[2]
+          try:
+              with open(path, encoding="utf-8") as response:
+                  data = json.load(response)
+              description = data.get("description", "No error description returned")
+          except Exception:
+              description = "Telegram returned a non-JSON response"
+          print(f"Telegram API rejected the notification (HTTP {status}): {description}")
+          PY
+            echo "Continuing with Android build."
+          fi
 
   build-android:
     runs-on: ubuntu-22.04

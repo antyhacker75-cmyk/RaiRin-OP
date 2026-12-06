@@ -2530,7 +2530,7 @@
     .line 1295
     .line 1296
     .line 1297
-    const-string v7, "Setup OpenRouter API Key"
+    const-string v7, "Setup OpenRouter API Keys"
 
     .line 1298
     .line 1299

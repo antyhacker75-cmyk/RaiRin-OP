@@ -466,6 +466,28 @@ public final class GameBridgeService extends Service {
         getSharedPreferences("rr_panel_bridge", 0).edit().remove("owned_package").apply();
         state.reset();
     }
+    /**
+     * Some OEM task managers stop app services when the dashboard task is swiped away.
+     * Reassert the foreground monitor after task removal unless the user explicitly
+     * selected Stop detection.
+     */
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        if (!closing) {
+            try {
+                Intent restart = new Intent(getApplicationContext(), GameBridgeService.class);
+                if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    startForegroundService(restart);
+                } else {
+                    startService(restart);
+                }
+                Log.i(TAG, "Reasserted foreground monitor after task removal");
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Could not reassert monitor after task removal", e);
+            }
+        }
+        super.onTaskRemoved(rootIntent);
+    }
+
     @Override public void onDestroy() {
         closing = true;
         if (accessibilityOwnsPanel) {

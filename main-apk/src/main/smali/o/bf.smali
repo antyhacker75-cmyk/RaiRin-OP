@@ -3012,6 +3012,13 @@
     .line 1550
     invoke-virtual {v1, v6}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
 
+    iget-object v7, v9, Lcom/rairin/booster/DashboardActivity;->a:[Ljava/lang/String;
+    aput-object v6, v7, v8
+
+    new-instance v7, Lo/ag0;
+    invoke-direct {v7, v13, v9, v8}, Lo/ag0;-><init>(Landroid/content/SharedPreferences;Lcom/rairin/booster/DashboardActivity;I)V
+    invoke-virtual {v1, v7}, Landroid/widget/EditText;->addTextChangedListener(Landroid/text/TextWatcher;)V
+
     .line 1551
     .line 1552
     .line 1553
@@ -3195,7 +3202,7 @@
     .line 1644
     .line 1645
     .line 1646
-    const-string v4, "Save Keys"
+    const-string v4, "Save API Keys"
 
     .line 1647
     .line 1648

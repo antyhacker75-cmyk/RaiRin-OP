@@ -1319,6 +1319,9 @@
 
     move-object/from16 v17, v5
 
+    # Preserve the system prompt before reusing v6 for the model field.
+    move-object/from16 v18, v6
+
     :try_start_9
     const-string v5, "model"
 

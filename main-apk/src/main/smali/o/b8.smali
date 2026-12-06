@@ -650,6 +650,16 @@
     .line 306
     invoke-virtual {v6}, Ljava/lang/String;->trim()Ljava/lang/String;
 
+    move-result-object v6
+
+    const-string v7, "YOUR_GOOGLE_API_KEY_"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v7
+
+    if-nez v7, :cond_4
+
     .line 307
     .line 308
     .line 309
@@ -712,7 +722,7 @@
     .line 336
     .line 337
     :cond_6
-    const-string v0, "gemini-3.6-flash"
+    const-string v0, "gemini-3.8-flash"
 
     .line 338
     .line 339
@@ -724,11 +734,11 @@
 
     .line 342
     .line 343
-    const-string v9, "gemini-2.5-flash"
+    const-string v9, "gemini-3.5-flash-lite"
 
     .line 344
     .line 345
-    const-string v11, "gemini-2.5-flash-lite"
+    const-string v11, "gemini-3.1-flash-lite"
 
     .line 346
     .line 347
@@ -1322,6 +1332,8 @@
     .line 621
     .line 622
     .line 623
+    const v4, 0xea60
+
     invoke-virtual {v0, v4}, Ljava/net/URLConnection;->setReadTimeout(I)V
 
     .line 624
@@ -1844,6 +1856,10 @@
     .line 881
     invoke-direct {v5, v6}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
 
+    new-instance v6, Ljava/lang/StringBuilder;
+
+    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+
     .line 882
     .line 883
     .line 884
@@ -1857,6 +1873,12 @@
 
     .line 888
     if-eqz v0, :cond_10
+
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v0, "\n"
+
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     .line 889
     .line 890
@@ -1896,6 +1918,16 @@
 
     .line 908
     .line 909
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v4, ": "
+
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v4
+
     invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     .line 910

@@ -550,7 +550,7 @@ BEHAVIOR NOTES AND LIMITS
 
 - Global vs per-game: Spoof, Downscale, Banner, and game selection are per-game. Global Render, Color Boost, OverMee, Net Control, screen recording, and the CPU/governor/battery tweaks are global.
 - Root/module dependency: many actions are root shell commands. The UI may not show a failure if the module is missing.
-- No live state in chat: Ask RaiRin cannot read the device's current menu state or sensor values. It can explain the app and tell you where to check.
+- No live state in chat: Ask Renz cannot read the device's current menu state or sensor values. It can explain the app and tell you where to check.
 - Conversation memory: the app keeps up to 20 recent exchanges plus a concise summary of user-shared facts. Use /new to start fresh.
 - No manual theme selector: the dashboard follows the system theme.
 - No in-app permissions screen after setup: use Android settings.

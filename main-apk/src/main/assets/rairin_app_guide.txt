@@ -1,6 +1,6 @@
-RAIRIN BOOSTER (R-BOOST / R-BOOST AI) - COMPLETE IN-APP GUIDE
+R-BOOST - COMPLETE IN-APP GUIDE
 
-This guide is the authoritative description of the R-Boost app for RaiRin. It covers the main dashboard, every menu and option, the in-game overlay, the separate screens, how the features work, recommended settings, and warnings. If a menu label in the app differs from this guide, the app build is newer than the guide; say so instead of inventing behavior.
+This guide is the authoritative description of the R-Boost app. It covers the main dashboard, every menu and option, the in-game overlay, the separate screens, how the features work, recommended settings, and warnings. If a menu label in the app differs from this guide, the app build is newer than the guide; say so instead of inventing behavior.
 
 FEATURE NAME LOOKUP (IMPORTANT)
 
@@ -81,7 +81,7 @@ The expand/collapse arrow shows or hides the menu row:
 - "RAM" - opens the RAM popup.
 - "Tweak" - opens the TWEAK popup.
 - "Battery" - opens the BATTERY popup.
-- "Ask RaiRin" - opens the chat popup.
+- "Ask Renz" - opens the chat popup.
 - "OverMee" - opens the OverMee pixel-mask screen. It works even when R-Boost is offline.
 
 Theme:
@@ -110,7 +110,7 @@ Popup title: "GAME SETTINGS". It contains:
 3. "Spoof Device Profile" - per-game; disabled when no game is selected.
 4. "Downscale Resolution" - per-game; disabled when no game is selected.
 5. "Banner" - per-game; disabled when no game is selected.
-6. "Gemini API Keys" - opens the key setup dialog.
+6. "OpenRouter API Keys" - opens the key setup dialog.
 7. "Screen Record Settings" - opens the video recording settings.
 8. "Logs" - opens the log viewer.
 
@@ -148,11 +148,11 @@ Hint: "Priority: custom image > RaiRin banner > stock. Choosing a source overrid
 - Picking a custom image from the artwork tap clears the stock/online flags and uses the local image.
 - Online banners are cached; the cache is refreshed periodically and falls back to an older cached image or stock if the network fails.
 
-GEMINI API KEYS
+OPENROUTER API KEYS
 
-Dialog title: "Setup Gemini API Keys"; subtitle "Keys will auto-rotate. Put as many as you want up to 5."
+Dialog title: "Setup OpenRouter API Keys"; subtitle "Keys will auto-rotate. Put as many as you want up to 5."
 - Five fields "Key 1" to "Key 5". "Save Keys" stores them locally in the app preferences.
-- Empty fields are allowed. If no key is available, chat replies "⚠️ Please set Gemini API Keys in GAME SETTINGS → Gemini API Keys first!".
+- Empty fields are allowed. If no key is available, chat replies "⚠️ Please set OpenRouter API Keys in GAME SETTINGS → OpenRouter API Keys first!".
 - Keys are tried in order, and each key is tried against the model list before moving to the next key. This spreads rate limits.
 - Keys are stored on the device in plain app preferences. Do not share screenshots containing them. Use your own keys and revoke any key you believe is exposed.
 
@@ -255,20 +255,20 @@ STANDBY CPU:
 - Recommended: Medium. Use Fast/Fastest if you notice delay after unlocking; use Battery Friendly if idle drain matters more.
 - The last choice is remembered and restored if the file is blank.
 
-ASK RAIRIN (CHAT)
+ASK RENZ (CHAT)
 
 Popup: a chat transcript, a text field, a drop-down mode button, and a send button.
 - "/ask (Normal Chat)" - for questions, explanations, and recommendations. Hint: "Ask me anything...". The shell field is always empty; it does not execute anything.
 - "/command (Shell Gen)" - for creating an executable root shell script, not for asking questions. Hint: "Create shell command...". Describe the change you want; the reply is shown, then a confirmation dialog "Confirm Execution" displays the script with "CANCEL" and "APPLY". Review every line, then tap APPLY to run it through the native root shell or CANCEL to stop.
 - The mode drop-down is the small arrow at the left of the input field.
-- Welcome bubble: RaiRin invites any question and explains the two modes: /ask for questions and explanations, /command for generating an executable root shell script that must be reviewed and applied.
-- No conversation history: each message is sent alone. If a follow-up depends on context, repeat the important details in the new message.
-- Thinking state: "RaiRin is thinking...".
+- Welcome bubble: Ask Renz invites questions and explains the two modes: /ask for questions and explanations, /command for generating an executable root shell script that must be reviewed and applied.
+- Conversation continuity: successful user/assistant exchanges are saved in app-private storage. The most recent 20 exchanges and a short AI-maintained summary of facts explicitly shared by the user are included in each request. The memory is local to this app and is sent to OpenRouter as context when asking a question. Type /new to clear the conversation and its summary. No name or personal details are read from the device.
+- Thinking state: "Ask Renz is thinking...".
 - Failure: "Connection failed. All API Keys or Models are invalid/limited. Last attempt: ...".
-- The AI needs internet and at least one valid Gemini API key.
+- The AI needs internet and at least one valid OpenRouter API key.
 - Security rules in both modes: it refuses requests to disable thermal protection, wipe /system or /data, modify partitions, or run destructive commands. It also refuses to touch /data/local/tmp and /data/adb/modules in generated shell scripts.
 - Never apply a /command script you do not understand. Review every line; the confirmation dialog is the safety gate.
-- Ask RaiRin knows this guide and can explain any R-Boost menu, option, recommended setting, or workflow. It cannot see live device values or change settings in /ask mode; it can only tell you where to look or what to tap.
+- Ask Renz knows this guide and can explain any R-Boost menu, option, recommended setting, or workflow. It cannot see live device values or change settings in /ask mode; it can only tell you where to look or what to tap.
 - Good questions: "Where is the thermal setting?", "What does PACING do?", "What settings do you recommend for a long gaming session?", "Why is my FPS recording empty?", "What is the difference between Engine V1 and V2?", "Explain the crosshair sliders."
 
 FPS MONITOR AND FPS RECORDS
@@ -504,8 +504,8 @@ R-Boost says Offline:
 Overlay does not appear:
 - Grant "Display over other apps". Add the game to Gamelist. Tap Start Game or Test Overlay. Check that R-Boost is Online. If the handle is off-screen, restart the overlay/service.
 
-Ask RaiRin does not answer:
-- Check internet, set at least one valid Gemini API key under GAME SETTINGS -> Gemini API Keys, and try again. All keys/models may be rate-limited. The app tries multiple models and keys.
+Ask Renz does not answer:
+- Check internet, set at least one valid OpenRouter API key under GAME SETTINGS -> OpenRouter API Keys, and try again. All keys/models may be rate-limited. The app tries multiple models and keys.
 
 /command script fails:
 - Review the script; root may be missing, the module path may be read-only, or the device may not support the command. The AI is not a sandbox; do not apply scripts you do not understand.
@@ -551,7 +551,7 @@ BEHAVIOR NOTES AND LIMITS
 - Global vs per-game: Spoof, Downscale, Banner, and game selection are per-game. Global Render, Color Boost, OverMee, Net Control, screen recording, and the CPU/governor/battery tweaks are global.
 - Root/module dependency: many actions are root shell commands. The UI may not show a failure if the module is missing.
 - No live state in chat: Ask RaiRin cannot read the device's current menu state or sensor values. It can explain the app and tell you where to check.
-- No conversation memory: each chat message is independent.
+- Conversation memory: the app keeps up to 20 recent exchanges plus a concise summary of user-shared facts. Use /new to start fresh.
 - No manual theme selector: the dashboard follows the system theme.
 - No in-app permissions screen after setup: use Android settings.
 - No FPS Records entry in GAME SETTINGS: use FPS Monitor.

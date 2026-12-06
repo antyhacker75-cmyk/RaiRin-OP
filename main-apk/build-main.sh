@@ -9,6 +9,7 @@ NDK_LLVM="${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/lin
 NDK_SYSROOT="$NDK_LLVM/sysroot"
 OUT="$APP/out"
 mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/checks" "$OUT/shizuku-deps" "$APP/src/main/lib/arm64-v8a"
+python3 "$APP/prepare-branding.py"
 
 # Shizuku API 13.1.5 (MIT): API, provider, AIDL and shared runtime classes.
 SHIZUKU_VERSION="13.1.5"

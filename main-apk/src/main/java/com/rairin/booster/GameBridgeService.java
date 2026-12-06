@@ -264,7 +264,10 @@ public final class GameBridgeService extends Service {
             accessibilityMode = false;
             report(selected ? "Allow display over other apps" : "online");
         } else {
-            stopSelf();
+            // Keep the accessibility-backed foreground monitor alive while the user
+            // temporarily leaves a selected game. The next foreground event can then
+            // show the FPS handle again without requiring a manual RaiRin launch.
+            report(selected ? "Allow display over other apps" : "Waiting for selected games");
         }
     }
 

@@ -547,23 +547,23 @@
 
     .line 141
     .line 142
-    const-string v0, "YOUR_GOOGLE_API_KEY_2"
+    const-string v0, "YOUR_OPENROUTER_API_KEY_2"
 
     .line 143
     .line 144
-    const-string v1, "YOUR_GOOGLE_API_KEY_3"
+    const-string v1, "YOUR_OPENROUTER_API_KEY_3"
 
     .line 145
     .line 146
-    const-string v2, "YOUR_GOOGLE_API_KEY_1"
+    const-string v2, "YOUR_OPENROUTER_API_KEY_1"
 
     .line 147
     .line 148
-    const-string v3, "YOUR_GOOGLE_API_KEY_4"
+    const-string v3, "YOUR_OPENROUTER_API_KEY_4"
 
     .line 149
     .line 150
-    const-string v4, "YOUR_GOOGLE_API_KEY_5"
+    const-string v4, "YOUR_OPENROUTER_API_KEY_5"
 
     .line 151
     .line 152

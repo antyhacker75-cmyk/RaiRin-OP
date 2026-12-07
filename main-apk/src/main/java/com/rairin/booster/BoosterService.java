@@ -2751,7 +2751,7 @@ public class BoosterService extends Service {
                 if ("com.rairin.booster.action.UPDATE_RECORD_GAME".equals(intent.getAction())) {
                     String packageName = intent.getStringExtra("active_package");
                     if (GameBridgeModel.validPackage(packageName)) {
-                        this.b = packageName;
+                        // d() updates the active-session package stored in the FPS summary.
                         this.d(packageName, true, false);
                     }
                     return 1;

@@ -83,6 +83,7 @@ public final class AskRenzMarkdown {
             }
             if (inCode) {
                 appendCode(out, code.toString(), language);
+                if (copyStart >= 0) out.setSpan(new CopySpan(view.getContext(), code.toString()), copyStart, copyStart + 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             applyInlineFormatting(out);
             view.setText(out);
@@ -90,7 +91,6 @@ public final class AskRenzMarkdown {
             view.setTextIsSelectable(true);
             view.setLinksClickable(true);
             view.setMovementMethod(LinkMovementMethod.getInstance());
-            view.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         } catch (Throwable ignored) {
             view.setText(raw);
         }

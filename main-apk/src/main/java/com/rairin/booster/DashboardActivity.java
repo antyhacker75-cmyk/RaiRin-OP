@@ -1874,6 +1874,7 @@ public class DashboardActivity extends g3 {
 
     public final TextView p(String text) {
         TextView textView = a60.g(this, text);
+        AskRenzMarkdown.apply(textView, text);
         textView.setTextColor(gh.J(this, 2130903970, -1));
         textView.setTextSize(13.0f);
         int value = this.C(14);

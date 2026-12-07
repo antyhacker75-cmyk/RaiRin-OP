@@ -108,6 +108,9 @@ public final class GameBridgeService extends Service {
     /** Pass the detected package to the FPS recorder. This works with both root and Shizuku. */
     private void syncRecordPackage(String packageName) {
         if (!GameBridgeModel.validPackage(packageName)) return;
+        // Persist synchronously before the recorder can receive START_RECORD.
+        getSharedPreferences("rr_panel_bridge", 0).edit()
+                .putString("owned_package", packageName).apply();
         Intent intent = new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
                 .setAction("com.rairin.booster.action.UPDATE_RECORD_GAME")
                 .putExtra("active_package", packageName);

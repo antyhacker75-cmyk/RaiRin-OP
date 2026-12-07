@@ -9655,6 +9655,8 @@
 .method public final p(Ljava/lang/String;)Landroid/widget/TextView;
     .locals 4
 
+    move-object v3, p1
+
     .line 1
     invoke-static {p0, p1}, Lo/a60;->g(Lcom/rairin/booster/DashboardActivity;Ljava/lang/String;)Landroid/widget/TextView;
 
@@ -9662,6 +9664,8 @@
     .line 3
     .line 4
     move-result-object p1
+
+    invoke-static {p1, v3}, Lcom/rairin/booster/AskRenzMarkdown;->apply(Landroid/widget/TextView;Ljava/lang/String;)V
 
     .line 5
     const v0, 0x7f0303a2

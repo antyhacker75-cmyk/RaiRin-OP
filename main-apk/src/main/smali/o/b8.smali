@@ -722,8 +722,29 @@
     :cond_6
     const-string v0, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
-    filled-new-array {v0}, [Ljava/lang/String;
+    .line 338
+    .line 339
+    const-string v4, "nvidia/nemotron-3-ultra-550b-a55b:free"
 
+    .line 340
+    .line 341
+    const-string v6, "nvidia/nemotron-3-ultra-550b-a55b:free"
+
+    .line 342
+    .line 343
+    const-string v9, "nvidia/nemotron-3-ultra-550b-a55b:free"
+
+    .line 344
+    .line 345
+    const-string v11, "nvidia/nemotron-3-ultra-550b-a55b:free"
+
+    .line 346
+    .line 347
+    filled-new-array {v0, v4, v6, v9, v11}, [Ljava/lang/String;
+
+    .line 348
+    .line 349
+    .line 350
     move-result-object v4
 
     const-string v0, "command"
@@ -1147,8 +1168,6 @@
 
     .line 541
     .line 542
-    const/4 v7, 0x1
-
     invoke-virtual {v5}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
 
     .line 543

@@ -661,7 +661,7 @@
 
     move-result v7
 
-    if-eqz v7, :cond_4
+    if-nez v7, :cond_4
 
     const-string v7, "YOUR_GOOGLE_API_KEY_"
 
@@ -728,31 +728,10 @@
     .line 336
     .line 337
     :cond_6
-    const-string v0, "nvidia/nemotron-3-ultra-550b-a55b:free"
+    const-string v0, "deepseek/deepseek-v4-flash"
 
-    .line 338
-    .line 339
-    const-string v4, "nvidia/nemotron-3-ultra-550b-a55b:free"
+    filled-new-array {v0}, [Ljava/lang/String;
 
-    .line 340
-    .line 341
-    const-string v6, "nvidia/nemotron-3-ultra-550b-a55b:free"
-
-    .line 342
-    .line 343
-    const-string v9, "nvidia/nemotron-3-ultra-550b-a55b:free"
-
-    .line 344
-    .line 345
-    const-string v11, "nvidia/nemotron-3-ultra-550b-a55b:free"
-
-    .line 346
-    .line 347
-    filled-new-array {v0, v4, v6, v9, v11}, [Ljava/lang/String;
-
-    .line 348
-    .line 349
-    .line 350
     move-result-object v4
 
     const-string v0, "command"
@@ -1336,7 +1315,7 @@
     :try_start_9
     const-string v5, "model"
 
-    const-string v6, "nvidia/nemotron-3-ultra-550b-a55b:free"
+    const-string v6, "deepseek/deepseek-v4-flash"
 
     invoke-virtual {v4, v5, v6}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
 
@@ -1525,16 +1504,13 @@
 
     const-string v5, "content"
 
-    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->getString(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0, v5}, Lorg/json/JSONObject;->opt(Ljava/lang/String;)Ljava/lang/Object;
 
     move-result-object v0
 
-    .line 837
-    new-instance v4, Lorg/json/JSONObject;
+    invoke-static {v0}, Lcom/rairin/booster/AskRenzMemory;->parseAssistantContent(Ljava/lang/Object;)Lorg/json/JSONObject;
 
-    .line 838
-    .line 839
-    invoke-direct {v4, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
+    move-result-object v4
 
     .line 840
     .line 841

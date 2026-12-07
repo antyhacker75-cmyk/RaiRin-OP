@@ -661,6 +661,14 @@
 
     move-result v7
 
+    if-eqz v7, :cond_4
+
+    const-string v7, "YOUR_GOOGLE_API_KEY_"
+
+    invoke-virtual {v6, v7}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v7
+
     if-nez v7, :cond_4
 
     .line 310

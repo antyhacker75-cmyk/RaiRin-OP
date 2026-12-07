@@ -236,4 +236,42 @@ public final class AskRenzMemory {
             edit.commit();
         } catch (Exception ignored) {}
     }
+
+    /**
+     * Accept ordinary assistant text and structured command-mode JSON.
+     * Plain text is wrapped as a reply, preventing formatting differences
+     * from turning a successful model response into a chat failure.
+     * The memory field is omitted for plain text so an existing summary
+     * is never cleared accidentally.
+     */
+    public static JSONObject parseModelResponse(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        if (value.startsWith("```")) {
+            value = value.replaceFirst("(?s)^\\s*```(?:json)?\\s*", "");
+            value = value.replaceFirst("(?s)\\s*```\\s*$", "").trim();
+        }
+
+        if (value.startsWith("{") && value.endsWith("}")) {
+            try {
+                JSONObject parsed = new JSONObject(value);
+                if (parsed.has("reply") || parsed.has("shell") || parsed.has("memory")) {
+                    if (!parsed.has("reply")) parsed.put("reply", "");
+                    if (!parsed.has("shell")) parsed.put("shell", "");
+                    return parsed;
+                }
+            } catch (JSONException ignored) {
+                // Fall back to ordinary text.
+            }
+        }
+
+        JSONObject plain = new JSONObject();
+        try {
+            plain.put("reply", value.isEmpty()
+                ? "The model returned an empty response. Please try again."
+                : value);
+            plain.put("shell", "");
+        } catch (JSONException ignored) {}
+        return plain;
+    }
+
 }

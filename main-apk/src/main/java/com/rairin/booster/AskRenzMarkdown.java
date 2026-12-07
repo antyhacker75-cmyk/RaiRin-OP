@@ -41,6 +41,7 @@ public final class AskRenzMarkdown {
             boolean inCode = false;
             String language = "";
             StringBuilder code = new StringBuilder();
+            int copyStart = -1;
 
             for (String line : lines) {
                 String trimmed = line.trim();
@@ -53,19 +54,20 @@ public final class AskRenzMarkdown {
                         int headerStart = out.length();
                         out.append(language.isEmpty() ? "CODE" : language.toUpperCase(java.util.Locale.ROOT));
                         out.append("     ");
-                        int copyStart = out.length();
+                        copyStart = out.length();
                         out.append("COPY");
                         out.setSpan(new ForegroundColorSpan(MUTED), headerStart, copyStart, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         out.setSpan(new RelativeSizeSpan(0.78f), headerStart, copyStart, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         out.setSpan(new ForegroundColorSpan(ACCENT), copyStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         out.setSpan(new StyleSpan(Typeface.BOLD), copyStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        out.setSpan(new CopySpan(view.getContext(), code), copyStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         out.append("\n");
                         int blockStart = out.length();
                         out.setSpan(new CodeBlockMarker(), blockStart, blockStart, Spanned.SPAN_MARK_MARK);
                     } else {
                         appendCode(out, code.toString(), language);
+                        if (copyStart >= 0) out.setSpan(new CopySpan(view.getContext(), code.toString()), copyStart, copyStart + 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         code.setLength(0);
+                        copyStart = -1;
                         out.append("\n");
                         inCode = false;
                         language = "";
@@ -179,12 +181,12 @@ public final class AskRenzMarkdown {
 
     private static final class CopySpan extends ClickableSpan {
         private final Context context;
-        private final StringBuilder buffer;
-        CopySpan(Context context, StringBuilder buffer) { this.context = context.getApplicationContext(); this.buffer = buffer; }
+        private final String code;
+        CopySpan(Context context, String code) { this.context = context.getApplicationContext(); this.code = code; }
         @Override public void onClick(android.view.View widget) {
             try {
                 ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-                manager.setPrimaryClip(ClipData.newPlainText("Code", buffer.toString()));
+                manager.setPrimaryClip(ClipData.newPlainText("Code", code));
                 Toast.makeText(context, "Code copied", Toast.LENGTH_SHORT).show();
             } catch (Exception ignored) {}
         }

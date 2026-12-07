@@ -175,14 +175,31 @@ public final class AskRenzMemory {
             } catch (Exception ignored) {}
         }
 
+        // Ask mode uses ordinary text. A compact metadata trailer lets the
+        // model refresh long-term memory without forcing the visible answer
+        // into JSON. Strip it before rendering the reply.
+        String memory = "";
+        String reply = content;
+        String openTag = "<RENZ_MEMORY>";
+        String closeTag = "</RENZ_MEMORY>";
+        int memoryStart = reply.lastIndexOf(openTag);
+        if (memoryStart >= 0) {
+            int memoryEnd = reply.indexOf(closeTag, memoryStart + openTag.length());
+            if (memoryEnd > memoryStart) {
+                memory = reply.substring(memoryStart + openTag.length(), memoryEnd).trim();
+                reply = (reply.substring(0, memoryStart) +
+                    reply.substring(memoryEnd + closeTag.length())).trim();
+            }
+        }
+
         JSONObject fallback = new JSONObject();
         try {
-            fallback.put("reply", content.isEmpty()
+            fallback.put("reply", reply.isEmpty()
                 ? "I received an empty response. Please try again."
-                : content);
-            // Never reinterpret unstructured text as an executable shell script.
+                : reply);
+            // Never reinterpret unstructured text as an executable shell command.
             fallback.put("shell", "");
-            fallback.put("memory", "");
+            fallback.put("memory", memory);
         } catch (JSONException ignored) {}
         return fallback;
     }

@@ -1166,8 +1166,8 @@
     .line 540
     const-string v11, ""
 
-    # Preserve model array in v15 until each retry reads its model.
-    move-object/from16 v15, v4
+    # Preserve model array in v16 across all retries.
+    move-object/from16 v16, v4
 
     .line 541
     .line 542
@@ -1219,7 +1219,8 @@
     .line 563
     .line 564
     :goto_b
-    # Recompute retry bounds from the preserved model array on each attempt.
+    # Restore the preserved model array before each retry; v15 is reused by URL setup.
+    move-object/from16 v15, v16
     array-length v0, v15
     if-ge v13, v0, :cond_12
 
@@ -1236,9 +1237,7 @@
     :try_end_7
     .catch Ljava/lang/Exception; {:try_start_7 .. :try_end_7} :catch_5
 
-    move-object/from16 v16, v4
-
-    :try_start_8
+:try_start_8
     invoke-direct {v15, v0}, Ljava/net/URL;-><init>(Ljava/lang/String;)V
 
     invoke-virtual {v15}, Ljava/net/URL;->openConnection()Ljava/net/URLConnection;

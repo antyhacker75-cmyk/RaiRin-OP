@@ -3211,7 +3211,7 @@
     move-result-object v9
 
     .line 1656
-    const-string v10, "Gemini API Keys"
+    const-string v10, "OpenRouter API Keys"
 
     .line 1657
     .line 1658

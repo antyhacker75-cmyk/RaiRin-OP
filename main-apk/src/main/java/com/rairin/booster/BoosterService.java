@@ -2748,6 +2748,14 @@ public class BoosterService extends Service {
                 if (intent.getBooleanExtra("foreground_start", false)) {
                     this.D(false);
                 }
+                if ("com.rairin.booster.action.UPDATE_RECORD_GAME".equals(intent.getAction())) {
+                    String packageName = intent.getStringExtra("active_package");
+                    if (GameBridgeModel.validPackage(packageName)) {
+                        this.b = packageName;
+                        this.d(packageName, true, false);
+                    }
+                    return 1;
+                }
                 if ("com.rairin.booster.action.SHOW_FPS_HANDLE".equals(intent.getAction())) {
                     this.L();
                     return 1;

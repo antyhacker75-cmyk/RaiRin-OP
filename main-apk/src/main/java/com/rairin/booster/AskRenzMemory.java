@@ -113,6 +113,80 @@ public final class AskRenzMemory {
         return result;
     }
 
+    /**
+     * Accept OpenRouter text content as well as the structured Ask Renz JSON format.
+     * Some compatible models/providers return ordinary text or content-part arrays.
+     * A plain-text response is treated as a reply, never as an executable shell command.
+     */
+    public static JSONObject parseAssistantContent(Object rawContent) {
+        String content = "";
+        try {
+            if (rawContent instanceof String) {
+                content = ((String) rawContent).trim();
+            } else if (rawContent instanceof JSONArray) {
+                JSONArray parts = (JSONArray) rawContent;
+                StringBuilder text = new StringBuilder();
+                for (int i = 0; i < parts.length(); i++) {
+                    JSONObject part = parts.optJSONObject(i);
+                    if (part != null) {
+                        String value = part.optString("text", "");
+                        if (!value.isEmpty()) {
+                            if (text.length() > 0) text.append("\\n");
+                            text.append(value);
+                        }
+                    }
+                }
+                content = text.toString().trim();
+            } else if (rawContent instanceof JSONObject) {
+                content = ((JSONObject) rawContent).toString();
+            } else if (rawContent != null) {
+                content = String.valueOf(rawContent).trim();
+            }
+        } catch (Exception ignored) {}
+
+        String candidate = content;
+        if (candidate.startsWith("```")) {
+            candidate = candidate.replaceFirst("(?s)^\\s*```(?:json)?\\s*", "");
+            candidate = candidate.replaceFirst("(?s)\\s*```\\s*$", "").trim();
+        }
+
+        try {
+            JSONObject parsed = new JSONObject(candidate);
+            if (parsed.has("reply") || parsed.has("shell") || parsed.has("memory")) {
+                if (!parsed.has("reply")) parsed.put("reply", "");
+                if (!parsed.has("shell")) parsed.put("shell", "");
+                if (!parsed.has("memory")) parsed.put("memory", "");
+                return parsed;
+            }
+        } catch (Exception ignored) {}
+
+        // Recover a JSON object embedded in surrounding explanatory text.
+        int first = candidate.indexOf('{');
+        int last = candidate.lastIndexOf('}');
+        if (first >= 0 && last > first) {
+            try {
+                JSONObject parsed = new JSONObject(candidate.substring(first, last + 1));
+                if (parsed.has("reply") || parsed.has("shell") || parsed.has("memory")) {
+                    if (!parsed.has("reply")) parsed.put("reply", "");
+                    if (!parsed.has("shell")) parsed.put("shell", "");
+                    if (!parsed.has("memory")) parsed.put("memory", "");
+                    return parsed;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        JSONObject fallback = new JSONObject();
+        try {
+            fallback.put("reply", content.isEmpty()
+                ? "I received an empty response. Please try again."
+                : content);
+            // Never reinterpret unstructured text as an executable shell script.
+            fallback.put("shell", "");
+            fallback.put("memory", "");
+        } catch (JSONException ignored) {}
+        return fallback;
+    }
+
     public static void saveExchange(Context context, String user, String assistant, JSONObject response) {
         try {
             SharedPreferences p = prefs(context);

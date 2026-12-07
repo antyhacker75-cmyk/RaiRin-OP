@@ -2398,6 +2398,11 @@ public class BoosterService extends Service {
         this.a = Executors.newFixedThreadPool(3, ((ThreadFactory) fc));
         SharedPreferences sharedPreferences = ((Context) this).getSharedPreferences("RaiRinPrefs", 0);
         this.a = sharedPreferences;
+        String activeRecordPackage = ((Context) this).getSharedPreferences("rr_panel_bridge", 0)
+                .getString("owned_package", null);
+        if (GameBridgeModel.validPackage(activeRecordPackage)) {
+            this.d = activeRecordPackage;
+        }
         this.h = sharedPreferences.getBoolean("frame_pacing_mode", false);
         this.k = false;
         this.f = this.a.getInt("ch_color", -65536);
@@ -2751,8 +2756,10 @@ public class BoosterService extends Service {
                 if ("com.rairin.booster.action.UPDATE_RECORD_GAME".equals(intent.getAction())) {
                     String packageName = intent.getStringExtra("active_package");
                     if (GameBridgeModel.validPackage(packageName)) {
-                        // d() updates the active-session package stored in the FPS summary.
-                        this.d(packageName, true, false);
+                        getSharedPreferences("rr_panel_bridge", 0).edit()
+                                .putString("owned_package", packageName).apply();
+                        // The record summary reads this field when the session is finalized.
+                        this.d = packageName;
                     }
                     return 1;
                 }

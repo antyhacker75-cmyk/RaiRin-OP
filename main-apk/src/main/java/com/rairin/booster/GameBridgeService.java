@@ -105,6 +105,19 @@ public final class GameBridgeService extends Service {
         return heartbeat > 0 && SystemClock.elapsedRealtime() - heartbeat < 20000
                 ? status : "Panel monitor starting";
     }
+    /** Pass the detected package to the FPS recorder. This works with both root and Shizuku. */
+    private void syncRecordPackage(String packageName) {
+        if (!GameBridgeModel.validPackage(packageName)) return;
+        Intent intent = new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
+                .setAction("com.rairin.booster.action.UPDATE_RECORD_GAME")
+                .putExtra("active_package", packageName);
+        try {
+            startService(intent);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Could not pass game identity to FPS recorder", e);
+        }
+    }
+
     private Intent panelIntent() {
         return new Intent().setClassName(getPackageName(), "com.rairin.booster.BoosterService")
                 .setAction("com.rairin.booster.action.SHOW_FPS_HANDLE")
@@ -289,6 +302,7 @@ public final class GameBridgeService extends Service {
             if (!accessibilityOwnsPanel) {
                 try {
                     startPanelService();
+                    syncRecordPackage(packageName);
                     accessibilityOwnsPanel = true;
                 } catch (RuntimeException e) {
                     Log.e(TAG, "Accessibility panel start failed", e);
@@ -356,6 +370,7 @@ public final class GameBridgeService extends Service {
             startPanelService();
             shizukuOwnsPanel = true;
             state.committed(packageName);
+            syncRecordPackage(packageName);
             getSharedPreferences("rr_panel_bridge", 0).edit()
                     .putString("owned_package", packageName).apply();
         } catch (RuntimeException e) {
@@ -452,7 +467,10 @@ public final class GameBridgeService extends Service {
         main.post(new Runnable() { @Override public void run() {
             if (closing) return;
             if (restart) stopService(panelIntent());
-            try { startPanelService(); }
+            try {
+                startPanelService();
+                syncRecordPackage(next);
+            }
             catch (RuntimeException e) {
                 Log.e(TAG, "Panel start failed", e);
                 report("Panel start failed; reopen RaiRin");

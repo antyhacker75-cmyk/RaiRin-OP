@@ -131,7 +131,7 @@ public final class AskRenzMemory {
                     if (part != null) {
                         String value = part.optString("text", "");
                         if (!value.isEmpty()) {
-                            if (text.length() > 0) text.append("\\n");
+                            if (text.length() > 0) text.append("\n");
                             text.append(value);
                         }
                     }
@@ -226,9 +226,9 @@ public final class AskRenzMemory {
             edit.putString(HISTORY, history.toString());
             if (response != null && response.has("memory")) {
                 String memory = sanitizeReply(response.optString("memory", "")).trim();
-                if ("null".equalsIgnoreCase(memory) || memory.isEmpty()) {
-                    edit.remove(SUMMARY);
-                } else {
+                // Keep the previous summary when a model omits memory or returns an empty value.
+                // /new clears memory explicitly before this method is called.
+                if (!"null".equalsIgnoreCase(memory) && !memory.isEmpty()) {
                     if (memory.length() > MAX_SUMMARY_CHARS) memory = memory.substring(0, MAX_SUMMARY_CHARS);
                     edit.putString(SUMMARY, memory);
                 }

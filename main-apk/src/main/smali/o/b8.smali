@@ -1477,9 +1477,9 @@
     move-result-object v0
 
     .line 801
-    invoke-static {v0}, Lcom/rairin/booster/AskRenzMemory;->parseModelResponse(Ljava/lang/String;)Lorg/json/JSONObject;
+    new-instance v4, Lorg/json/JSONObject;
 
-    move-result-object v4
+    invoke-direct {v4, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
 
     .line 802
     .line 803

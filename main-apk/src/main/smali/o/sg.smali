@@ -576,7 +576,7 @@
     .line 281
     .line 282
     .line 283
-    const-string v3, "RaiRin is thinking..."
+    const-string v3, "Renz is thinking..."
 
     .line 284
     .line 285

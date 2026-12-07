@@ -2788,6 +2788,12 @@ public class BoosterService extends Service {
                             }
                         }
                     } else {
+                        // Re-read the current Shizuku/root foreground package when recording begins.
+                        String recordPackage = getSharedPreferences("rr_panel_bridge", 0)
+                                .getString("owned_package", null);
+                        if (GameBridgeModel.validPackage(recordPackage)) {
+                            this.d = recordPackage;
+                        }
                         o.j40 j40 = this.a;
                         if ((j40 != null) && !(j40.b)) {
                             this.D(true);

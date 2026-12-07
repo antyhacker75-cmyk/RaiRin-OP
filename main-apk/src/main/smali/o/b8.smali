@@ -1166,8 +1166,8 @@
     .line 540
     const-string v11, ""
 
-    # Preserve model array; v4 is reused for JSON request objects.
-    move-object/from16 v16, v4
+    # Preserve model array in v15 until each retry reads its model.
+    move-object/from16 v15, v4
 
     .line 541
     .line 542
@@ -1220,12 +1220,12 @@
     .line 564
     :goto_b
     # Recompute retry bounds from the preserved model array on each attempt.
-    array-length v0, v16
+    array-length v0, v15
     if-ge v13, v0, :cond_12
 
     .line 565
     .line 566
-    aget-object v14, v16, v13
+    aget-object v14, v15, v13
 
     .line 567
     .line 568

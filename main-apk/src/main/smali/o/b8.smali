@@ -1166,6 +1166,9 @@
     .line 540
     const-string v11, ""
 
+    # Preserve model array; v4 is reused for JSON request objects.
+    move-object/from16 v16, v4
+
     .line 541
     .line 542
     invoke-virtual {v5}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
@@ -1216,11 +1219,13 @@
     .line 563
     .line 564
     :goto_b
+    # Recompute retry bounds from the preserved model array on each attempt.
+    array-length v0, v16
     if-ge v13, v0, :cond_12
 
     .line 565
     .line 566
-    aget-object v14, v4, v13
+    aget-object v14, v16, v13
 
     .line 567
     .line 568
